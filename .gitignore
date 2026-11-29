@@ -3,5 +3,11 @@ dist
 *.local
 .DS_Store
 
-# Local tool config
-.claude/
+# Local tool config (project skills under .claude/skills are shared)
+.claude/*
+!.claude/skills/
+
+# Graphify: local Python env and per-machine build cache
+.graphify-venv/
+graphify-out/cache/
+graphify-out/.graphify_*

@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Keep generated docs and tool files out of Tailwind's class scan. */
+@source not '../../graphify-out';
+@source not '../../.claude';
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------- Design tokens ---------- */

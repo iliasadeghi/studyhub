@@ -1,0 +1,15 @@
+# Graphify scans only the app code: src/ and supabase/.
+# Everything else at the project root is excluded here.
+.claude/
+.github/
+.vscode/
+public/
+graphify-out/
+README.md
+index.html
+package.json
+package-lock.json
+tsconfig*.json
+vercel.json
+vite.config.ts
+eslint.config.js
