@@ -1,7 +1,7 @@
 # Graph Report - classroom  (2026-11-29)
 
 ## Corpus Check
-- 165 files · ~68,090 words
+- 165 files · ~68,109 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 5, .example 1)
 
