@@ -132,9 +132,10 @@ export async function loadUserData(profile: Profile): Promise<void> {
               'conversation_id',
               convRows.map((c) => c.id),
             )
-            .order('created_at')
+            // Newest first so a long history keeps its latest messages; reversed below.
+            .order('created_at', { ascending: false })
             .limit(2000),
-        )
+        ).then((rows) => rows.reverse())
       : Promise.resolve([]),
   ]);
 

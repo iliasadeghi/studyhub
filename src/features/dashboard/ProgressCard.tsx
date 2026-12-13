@@ -26,9 +26,10 @@ export function ProgressCard({
   const streak = completionStreak(tasks, now);
 
   return (
-    <Card>
+    <Card className="@container">
       <CardHeader title="This week" icon={<TrendingUp className="h-4 w-4" />} />
-      <div className="flex items-center gap-5">
+      {/* Ring above the text when the card is narrow (three-column dashboard). */}
+      <div className="flex flex-col items-center gap-5 @xs:flex-row">
         <ProgressRing
           value={pct}
           size={104}
@@ -41,11 +42,13 @@ export function ProgressCard({
             </p>
           </div>
         </ProgressRing>
-        <div className="min-w-0 flex-1 space-y-3">
-          <p className="text-sm text-muted">{encouragement(pct, total)}</p>
+        <div className="w-full min-w-0 flex-1 space-y-3">
+          <p className="text-center text-sm text-muted @xs:text-left">
+            {encouragement(pct, total)}
+          </p>
           <div className="flex items-center gap-3 rounded-md bg-orange-soft px-3 py-2.5">
             <Flame className="h-6 w-6 shrink-0 text-orange" aria-hidden />
-            <div>
+            <div className="min-w-0">
               <p className="text-lg leading-none font-extrabold text-orange">
                 {streak} day{streak === 1 ? '' : 's'}
               </p>

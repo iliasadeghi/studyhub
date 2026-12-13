@@ -30,7 +30,7 @@ export function AuthLayout({
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
       <aside
-        className="relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col lg:justify-between"
+        className="relative hidden overflow-clip p-12 text-white lg:flex lg:flex-col lg:justify-between"
         style={{ background: 'linear-gradient(140deg, #4547c9 0%, #5b5bd6 45%, #0e8577 140%)' }}
       >
         <div

@@ -16,6 +16,8 @@ interface EventState {
   /** Students: book an office-hour slot with a teacher. */
   bookOfficeHours: (input: Omit<Booking, 'id' | 'studentId' | 'status'>) => Promise<Booking>;
   cancelBooking: (id: string) => void;
+  /** The server unlinks your events from a class you leave; mirror it locally. */
+  detachClass: (classId: string) => void;
 }
 
 export const useEventStore = create<EventState>()((set, get) => ({
@@ -82,4 +84,8 @@ export const useEventStore = create<EventState>()((set, get) => ({
       'cancel the booking',
     );
   },
+  detachClass: (classId) =>
+    set((s) => ({
+      events: s.events.map((e) => (e.classId === classId ? { ...e, classId: null } : e)),
+    })),
 }));

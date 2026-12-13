@@ -181,7 +181,8 @@ export function TeacherDashboard() {
 
         <Card>
           <CardHeader
-            title="Office-hour bookings"
+            title="Bookings"
+            subtitle="Office hours"
             icon={<CalendarClock className="h-4 w-4" />}
             action={
               <Link

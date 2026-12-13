@@ -131,7 +131,7 @@ export const useTaskStore = create<TaskState>()((set, get) => {
         subtasks: cur.subtasks.map((st) => (st.id === subtaskId ? { ...st, done: !st.done } : st)),
       });
     },
-    // The database sets class_id to null when a class is removed; mirror it locally.
+    // The database unlinks tasks from a class that is deleted or that you leave; mirror it locally.
     detachClass: (classId) =>
       set((s) => ({
         tasks: s.tasks.map((t) => (t.classId === classId ? { ...t, classId: null } : t)),

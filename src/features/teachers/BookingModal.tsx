@@ -1,8 +1,9 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { format } from 'date-fns';
-import { upcomingSlots } from './teacherUtils';
+import { bookingErrorMessage, upcomingSlots } from './teacherUtils';
 import type { ClassItem, Teacher } from '@/types';
 import { useEventStore } from '@/stores/eventStore';
+import { supabase } from '@/lib/supabase';
 import { useUIStore } from '@/stores/uiStore';
 import { formatTime12 } from '@/utils/dates';
 import { Modal } from '@/components/ui/Modal';
@@ -19,12 +20,33 @@ function BookingForm({
   onDone: () => void;
 }) {
   const bookOfficeHours = useEventStore((s) => s.bookOfficeHours);
+  const bookings = useEventStore((s) => s.bookings);
   const pushToast = useUIStore((s) => s.pushToast);
-  const slots = useMemo(() => upcomingSlots(teacher, new Date()), [teacher]);
+  /** Start times (ms) already booked with this teacher, by anyone. */
+  const [othersTaken, setOthersTaken] = useState<number[]>([]);
+  useEffect(() => {
+    let live = true;
+    void supabase.rpc('booked_slots', { teacher: teacher.id }).then(({ data }) => {
+      if (live && Array.isArray(data)) setOthersTaken((data as string[]).map((t) => Date.parse(t)));
+    });
+    return () => {
+      live = false;
+    };
+  }, [teacher.id]);
+  const slots = useMemo(() => {
+    const taken = new Set(othersTaken);
+    for (const b of bookings)
+      if (b.teacherId === teacher.id && b.status === 'booked') taken.add(Date.parse(b.start));
+    return upcomingSlots(teacher, new Date(), 14, taken);
+  }, [teacher, bookings, othersTaken]);
   const days = [...new Set(slots.map((s) => format(s.start, 'yyyy-MM-dd')))];
-  const [day, setDay] = useState(days[0] ?? '');
+  const [pickedDay, setDay] = useState('');
+  const day = days.includes(pickedDay) ? pickedDay : (days[0] ?? '');
   const daySlots = slots.filter((s) => format(s.start, 'yyyy-MM-dd') === day);
-  const [slotKey, setSlotKey] = useState(daySlots[0]?.key ?? '');
+  const [pickedSlot, setSlotKey] = useState('');
+  const slotKey = daySlots.some((s) => s.key === pickedSlot)
+    ? pickedSlot
+    : (daySlots[0]?.key ?? '');
   const [topic, setTopic] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -54,7 +76,12 @@ function BookingForm({
       });
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not book this slot.');
+      const raw = err instanceof Error ? err.message : 'Could not book this slot.';
+      const message = bookingErrorMessage(raw);
+      setError(message);
+      // Someone else got there first: drop that slot from the list.
+      if (message !== raw && /taken/.test(message))
+        setOthersTaken((t) => [...t, slot.start.getTime()]);
     } finally {
       setBusy(false);
     }

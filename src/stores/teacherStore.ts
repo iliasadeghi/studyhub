@@ -75,27 +75,21 @@ export const useTeacherStore = create<PeopleState>()((set) => ({
   setTyping: (contactId, typing) => set((s) => ({ typing: { ...s.typing, [contactId]: typing } })),
   setOnline: (contactId, online) => set((s) => ({ online: { ...s.online, [contactId]: online } })),
   saveOfficeHours: async (hours) => {
-    const { data: auth } = await supabase.auth.getUser();
-    const teacherId = auth.user?.id;
-    if (!teacherId) throw new Error('Not signed in');
-    unwrap(await supabase.from('office_hours').delete().eq('teacher_id', teacherId));
-    if (hours.length > 0) {
-      const rows = unwrap(
-        await supabase
-          .from('office_hours')
-          .insert(
-            hours.map((h) => ({
-              day: h.day,
-              start_time: h.start,
-              end_time: h.end,
-              location: h.location,
-            })),
-          )
-          .select(),
-      ) as OfficeHourRow[];
-      set({ myOfficeHours: rows.map(officeHourFromRow) });
-    } else {
-      set({ myOfficeHours: [] });
-    }
+    // One transaction on the server: a failed save keeps the old office hours.
+    const rows = unwrap(
+      await supabase.rpc('save_office_hours', {
+        hours: hours.map((h) => ({
+          day: h.day,
+          start_time: h.start,
+          end_time: h.end,
+          location: h.location,
+        })),
+      }),
+    ) as OfficeHourRow[];
+    set({
+      myOfficeHours: (rows ?? [])
+        .map(officeHourFromRow)
+        .sort((a, b) => a.day - b.day || a.start.localeCompare(b.start)),
+    });
   },
 }));

@@ -51,7 +51,7 @@ export function NoteEditor({ note, classes }: { note: Note; classes: ClassItem[]
   };
 
   return (
-    <Card className="p-4 sm:p-6">
+    <Card className="@container p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p
           className="flex items-center gap-1.5 text-xs font-semibold text-muted"
@@ -69,7 +69,7 @@ export function NoteEditor({ note, classes }: { note: Note; classes: ClassItem[]
           Done
         </Button>
       </div>
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+      <div className="mb-4 grid grid-cols-1 gap-3 @lg:grid-cols-2 @3xl:grid-cols-[2fr_1fr_1fr] @lg:[&>:first-child]:col-span-2 @3xl:[&>:first-child]:col-span-1">
         <Field label="Title">
           {(id) => (
             <Input
