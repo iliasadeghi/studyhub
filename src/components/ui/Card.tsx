@@ -39,11 +39,11 @@ export function CardHeader({ title, icon, action, subtitle, as: Tag = 'h2' }: Ca
           </span>
         )}
         <div className="min-w-0">
-          <Tag className="truncate text-base font-bold">{title}</Tag>
+          <Tag className="line-clamp-2 text-base font-bold break-words">{title}</Tag>
           {subtitle && <p className="truncate text-xs text-muted">{subtitle}</p>}
         </div>
       </div>
-      {action}
+      {action && <div className="shrink-0 whitespace-nowrap">{action}</div>}
     </div>
   );
 }

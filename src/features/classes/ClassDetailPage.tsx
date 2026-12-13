@@ -13,10 +13,12 @@ import {
   UserRound,
   Users,
 } from 'lucide-react';
+import type { Contact } from '@/types';
 import { useProfile } from '@/stores/authStore';
 import { ClassRoster } from './ClassRoster';
 import { useClassStore } from '@/stores/classStore';
 import { useTaskStore } from '@/stores/taskStore';
+import { useEventStore } from '@/stores/eventStore';
 import { useTeacherStore } from '@/stores/teacherStore';
 import { useNoteStore } from '@/stores/noteStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -40,6 +42,8 @@ import { artBackground } from './art/pickArt';
 
 type Tab = 'overview' | 'tasks' | 'notes' | 'teacher';
 
+const NO_STUDENTS: Contact[] = [];
+
 export default function ClassDetailPage() {
   const { classId = '' } = useParams();
   const navigate = useNavigate();
@@ -56,7 +60,8 @@ export default function ClassDetailPage() {
   const [bookOpen, setBookOpen] = useState(false);
   const me = useProfile();
   const isTeacher = me.role === 'teacher';
-  const roster = useClassStore((s) => s.rosters[classId] ?? []);
+  // A stable fallback: a new [] on every render makes Zustand re-render forever (students have no roster).
+  const roster = useClassStore((s) => s.rosters[classId] ?? NO_STUDENTS);
 
   if (!cls) return <NotFoundPage />;
 
@@ -78,6 +83,7 @@ export default function ClassDetailPage() {
       : `Leave "${cls.name}"? Your tasks for it stay as personal tasks.`;
     if (!window.confirm(msg)) return;
     useTaskStore.getState().detachClass(cls.id);
+    useEventStore.getState().detachClass(cls.id);
     if (isTeacher) useClassStore.getState().deleteClass(cls.id);
     else useClassStore.getState().leaveClass(cls.id, me.id);
     pushToast({ title: isTeacher ? 'Class deleted' : 'Left class', description: cls.name });

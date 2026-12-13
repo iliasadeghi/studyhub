@@ -27,7 +27,7 @@ export function FocusNowCard({
   const openTaskForm = useUIStore((s) => s.openTaskForm);
 
   return (
-    <Card className="relative overflow-hidden">
+    <Card className="relative overflow-clip">
       <div
         aria-hidden
         className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-accent-soft blur-3xl"

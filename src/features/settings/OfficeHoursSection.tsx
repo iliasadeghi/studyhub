@@ -48,11 +48,12 @@ export function OfficeHoursSection() {
       description="Students in your classes can book 15-minute slots in these windows."
     >
       {rows.length === 0 && <p className="text-sm text-muted">No office hours yet.</p>}
-      <ul className="space-y-2">
+      {/* Columns follow the card's width, not the window's: the settings card is narrow. */}
+      <ul className="@container space-y-2">
         {rows.map((r, i) => (
           <li
             key={r.id ?? `new-${i}`}
-            className="grid grid-cols-2 items-center gap-2 rounded-md border border-border p-2.5 sm:grid-cols-[1.2fr_1fr_1fr_1.4fr_auto]"
+            className="grid grid-cols-2 items-center gap-2 rounded-md border border-border p-2.5 @2xl:grid-cols-[1.2fr_1fr_1fr_1.4fr_auto] [&>*]:min-w-0"
           >
             <Select
               aria-label="Day"
@@ -87,7 +88,7 @@ export function OfficeHoursSection() {
             <IconButton
               label="Remove office hours"
               onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))}
-              className="justify-self-end"
+              className="col-span-2 justify-self-end @2xl:col-span-1"
             >
               <Trash2 className="h-4 w-4" />
             </IconButton>

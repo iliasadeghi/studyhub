@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Keyboard } from 'lucide-react';
 import { useUIStore } from '@/stores/uiStore';
 import { Button } from '@/components/ui/Button';
@@ -13,6 +15,15 @@ export default function SettingsPage() {
   const role = useProfile().role;
   const teacher = role === 'teacher';
   const admin = role === 'admin';
+  const { hash } = useLocation();
+  // Links like /settings#office-hours open the page at that section.
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!el) return;
+    const t = window.setTimeout(() => el.scrollIntoView({ block: 'start' }), 50);
+    return () => window.clearTimeout(t);
+  }, [hash]);
   const SECTIONS = [
     { id: 'profile', label: 'Profile' },
     ...(teacher ? [{ id: 'office-hours', label: 'Office hours' }] : []),

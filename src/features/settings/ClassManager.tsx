@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, LogOut, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { ClassItem } from '@/types';
 import { useClassStore } from '@/stores/classStore';
 import { useTaskStore } from '@/stores/taskStore';
+import { useEventStore } from '@/stores/eventStore';
 import { useTeacherStore } from '@/stores/teacherStore';
 import { useProfile } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -30,6 +31,7 @@ export function ClassManager() {
       : `Leave "${c.name}"? Your tasks for it stay as personal tasks.`;
     if (!window.confirm(msg)) return;
     useTaskStore.getState().detachClass(c.id);
+    useEventStore.getState().detachClass(c.id);
     if (teacher) deleteClass(c.id);
     else leaveClass(c.id, me.id);
     pushToast({ title: teacher ? 'Class deleted' : 'Left class', description: c.name });

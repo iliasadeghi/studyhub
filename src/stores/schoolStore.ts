@@ -67,34 +67,39 @@ interface SchoolState {
   loadPublic: () => Promise<void>;
 }
 
-export const useSchoolStore = create<SchoolState>()((set, get) => ({
+export const useSchoolStore = create<SchoolState>()((set) => ({
   settings: DEFAULT_SCHOOL,
   loaded: false,
   publicInfo: null,
   set: (settings) => set({ settings, loaded: true }),
   reset: () => set({ settings: DEFAULT_SCHOOL, loaded: false }),
-  loadPublic: async () => {
-    if (get().publicInfo) return;
-    const { data, error } = await supabase.rpc('get_public_settings');
-    if (error || !data) return; // older database: fall back to defaults
-    const r = data as {
-      school_name: string;
-      accent: AccentColor;
-      signup_policy: SignupPolicy;
-      allowed_domain: string;
-      teacher_approval: boolean;
-    };
-    set({
-      publicInfo: {
-        schoolName: r.school_name,
-        accent: r.accent,
-        signupPolicy: r.signup_policy,
-        allowedDomain: r.allowed_domain,
-        teacherApproval: r.teacher_approval,
-      },
-    });
-  },
+  // Refetched on every login/sign-up page visit so a changed sign-up policy shows
+  // right away; concurrent callers share one request.
+  loadPublic: () => (publicRequest ??= fetchPublic(set).finally(() => (publicRequest = null))),
 }));
+
+let publicRequest: Promise<void> | null = null;
+
+async function fetchPublic(set: (s: Partial<SchoolState>) => void): Promise<void> {
+  const { data, error } = await supabase.rpc('get_public_settings');
+  if (error || !data) return; // older database: fall back to defaults
+  const r = data as {
+    school_name: string;
+    accent: AccentColor;
+    signup_policy: SignupPolicy;
+    allowed_domain: string;
+    teacher_approval: boolean;
+  };
+  set({
+    publicInfo: {
+      schoolName: r.school_name,
+      accent: r.accent,
+      signupPolicy: r.signup_policy,
+      allowedDomain: r.allowed_domain,
+      teacherApproval: r.teacher_approval,
+    },
+  });
+}
 
 /** Is a school feature switched on? */
 export const useFeature = (key: FeatureKey) => useSchoolStore((s) => s.settings.features[key]);

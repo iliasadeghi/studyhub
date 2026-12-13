@@ -141,6 +141,82 @@ do $$ begin
     raise exception 'FAIL: sent a message as someone else';
   exception when insufficient_privilege then null;
   end;
+
+  -- Office hours are saved in one transaction: a bad row keeps the old hours.
+  perform public.save_office_hours('[{"day": 1, "start_time": "09:00", "end_time": "10:00", "location": "Room 1"}]');
+  if (select count(*) from public.office_hours where teacher_id = auth.uid()) <> 1 then
+    raise exception 'FAIL: save_office_hours did not save';
+  end if;
+  begin
+    perform public.save_office_hours('[{"day": 2, "start_time": "09:00", "end_time": "10:00"}, {"day": 3, "start_time": "11:00", "end_time": "10:00"}]');
+    raise exception 'FAIL: office hours ending before they start were saved';
+  exception when check_violation then null;
+  end;
+  if (select count(*) from public.office_hours where teacher_id = auth.uid() and day = 1) <> 1 then
+    raise exception 'FAIL: a failed office-hours save wiped the old hours';
+  end if;
+
+  insert into public.classes (id, teacher_id, name, join_code)
+    values ('00000000-0000-4000-8000-0000000000c2', auth.uid(), 'RLS Chemistry', 'RLS002');
+end $$;
+
+-- ---------- Bookings and leaving a class (student two, now in RLS Biology) ----------
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a3","role":"authenticated"}', true);
+
+do $$ begin
+  insert into public.bookings (teacher_id, starts_at, ends_at)
+    values ('00000000-0000-4000-8000-0000000000a1', date_trunc('hour', now()) + interval '2 days',
+            date_trunc('hour', now()) + interval '2 days 15 minutes');
+  if (select count(*) from public.booked_slots('00000000-0000-4000-8000-0000000000a1')) <> 1 then
+    raise exception 'FAIL: booked_slots should list the booked slot';
+  end if;
+  begin
+    insert into public.bookings (teacher_id, starts_at, ends_at)
+      values ('00000000-0000-4000-8000-0000000000a1', now() - interval '1 day', now() - interval '1 day' + interval '15 minutes');
+    raise exception 'FAIL: booked a slot in the past';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- Join a second class, link a task and an event to it, then leave.
+  perform public.join_class('RLS002');
+  insert into public.tasks (id, title, due_at, class_id)
+    values ('00000000-0000-4000-8000-0000000000d1', 'Chemistry lab', now() + interval '3 days', '00000000-0000-4000-8000-0000000000c2');
+  insert into public.events (id, title, starts_at, ends_at, class_id)
+    values ('00000000-0000-4000-8000-0000000000e1', 'Chem study', now() + interval '1 day', now() + interval '1 day 1 hour', '00000000-0000-4000-8000-0000000000c2');
+  delete from public.class_members where class_id = '00000000-0000-4000-8000-0000000000c2' and student_id = auth.uid();
+  if (select class_id from public.tasks where id = '00000000-0000-4000-8000-0000000000d1') is not null then
+    raise exception 'FAIL: leaving a class left the task linked to it';
+  end if;
+  if (select class_id from public.events where id = '00000000-0000-4000-8000-0000000000e1') is not null then
+    raise exception 'FAIL: leaving a class left the event linked to it';
+  end if;
+end $$;
+
+-- Student one tries the same slot: rejected. Times are visible, the booker is not.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a2","role":"authenticated"}', true);
+
+do $$ begin
+  if exists (select 1 from public.bookings) then raise exception 'FAIL: a student can see another student''s booking'; end if;
+  if (select count(*) from public.booked_slots('00000000-0000-4000-8000-0000000000a1')) <> 1 then
+    raise exception 'FAIL: booked_slots should show taken times to classmates';
+  end if;
+  begin
+    insert into public.bookings (teacher_id, starts_at, ends_at)
+      values ('00000000-0000-4000-8000-0000000000a1', date_trunc('hour', now()) + interval '2 days',
+              date_trunc('hour', now()) + interval '2 days 15 minutes');
+    raise exception 'FAIL: the same office-hour slot was booked twice';
+  exception when unique_violation then null;
+  end;
+end $$;
+
+-- Someone who doesn't share a class can't list a teacher's bookings.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a5","role":"authenticated"}', true);
+do $$ begin
+  begin
+    perform public.booked_slots('00000000-0000-4000-8000-0000000000a1');
+    raise exception 'FAIL: a stranger listed a teacher''s booked slots';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 -- ---------- Admin ----------
