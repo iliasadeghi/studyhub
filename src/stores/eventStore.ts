@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { Booking, CalendarEvent } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { bookingFromRow, eventToRow, type BookingRow } from '@/services/rows';
-import { newId, remote, unwrap } from './sync';
+import { newId, remote, revert, unwrap } from './sync';
 
 interface EventState {
   events: CalendarEvent[];
@@ -27,33 +27,32 @@ export const useEventStore = create<EventState>()((set, get) => ({
   reset: () => set({ events: [], bookings: [] }),
   addEvent: (input) => {
     const event = { ...input, id: newId() };
-    const before = get().events;
-    set({ events: [...before, event] });
+    set((s) => ({ events: [...s.events, event] }));
     void remote(
       supabase.from('events').insert(eventToRow(event)),
-      () => set({ events: before }),
+      () => set((s) => ({ events: revert(s.events, event.id, undefined) })),
       'add the event',
     );
     return event;
   },
   updateEvent: (id, patch) => {
-    const before = get().events;
-    set({ events: before.map((e) => (e.id === id ? { ...e, ...patch } : e)) });
+    const prev = get().events.find((e) => e.id === id);
+    set((s) => ({ events: s.events.map((e) => (e.id === id ? { ...e, ...patch } : e)) }));
     void remote(
       supabase
         .from('events')
         .update(eventToRow({ ...patch, id: undefined }))
         .eq('id', id),
-      () => set({ events: before }),
+      () => set((s) => ({ events: revert(s.events, id, prev) })),
       'save the event',
     );
   },
   deleteEvent: (id) => {
-    const before = get().events;
-    set({ events: before.filter((e) => e.id !== id) });
+    const prev = get().events.find((e) => e.id === id);
+    set((s) => ({ events: s.events.filter((e) => e.id !== id) }));
     void remote(
       supabase.from('events').delete().eq('id', id),
-      () => set({ events: before }),
+      () => set((s) => ({ events: revert(s.events, id, prev) })),
       'delete the event',
     );
   },
@@ -76,11 +75,13 @@ export const useEventStore = create<EventState>()((set, get) => ({
     return booking;
   },
   cancelBooking: (id) => {
-    const before = get().bookings;
-    set({ bookings: before.map((b) => (b.id === id ? { ...b, status: 'cancelled' } : b)) });
+    const prev = get().bookings.find((b) => b.id === id);
+    set((s) => ({
+      bookings: s.bookings.map((b) => (b.id === id ? { ...b, status: 'cancelled' } : b)),
+    }));
     void remote(
       supabase.from('bookings').update({ status: 'cancelled' }).eq('id', id),
-      () => set({ bookings: before }),
+      () => set((s) => ({ bookings: revert(s.bookings, id, prev) })),
       'cancel the booking',
     );
   },

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { Task, TaskStatus } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { taskToRow } from '@/services/rows';
-import { newId, remote } from './sync';
+import { newId, remote, revert } from './sync';
 
 export type TaskInput = Partial<Omit<Task, 'id' | 'createdAt'>> & { title: string };
 
@@ -55,28 +55,24 @@ function withStatus(task: Task, status: TaskStatus): Task {
 export const useTaskStore = create<TaskState>()((set, get) => {
   /** Apply a change locally, then persist; roll back to the previous list on failure. */
   const patchRemote = (id: string, next: Task, action = 'save the task') => {
-    const before = get().tasks;
-    set({ tasks: before.map((t) => (t.id === id ? next : t)) });
+    const prev = get().tasks.find((t) => t.id === id);
+    set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? next : t)) }));
     void remote(
       supabase
         .from('tasks')
         .update(taskToRow({ ...next, id: undefined, createdAt: undefined }))
         .eq('id', id),
-      () => set({ tasks: before }),
+      () => set((s) => ({ tasks: revert(s.tasks, id, prev) })),
       action,
     );
   };
 
   const upsert = (task: Task, action: string) => {
-    const before = get().tasks;
-    set({
-      tasks: before.some((t) => t.id === task.id)
-        ? before.map((t) => (t.id === task.id ? task : t))
-        : [task, ...before],
-    });
+    const prev = get().tasks.find((t) => t.id === task.id);
+    set((s) => ({ tasks: revert(s.tasks, task.id, task) }));
     void remote(
       supabase.from('tasks').upsert(taskToRow(task)),
-      () => set({ tasks: before }),
+      () => set((s) => ({ tasks: revert(s.tasks, task.id, prev) })),
       action,
     );
   };
@@ -98,12 +94,11 @@ export const useTaskStore = create<TaskState>()((set, get) => {
       patchRemote(id, patch.status ? withStatus(merged, patch.status) : merged);
     },
     deleteTask: (id) => {
-      const before = get().tasks;
-      const task = before.find((t) => t.id === id);
-      set({ tasks: before.filter((t) => t.id !== id) });
+      const task = get().tasks.find((t) => t.id === id);
+      set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) }));
       void remote(
         supabase.from('tasks').delete().eq('id', id),
-        () => set({ tasks: before }),
+        () => set((s) => ({ tasks: revert(s.tasks, id, task) })),
         'delete the task',
       );
       return task;

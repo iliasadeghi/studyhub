@@ -18,7 +18,6 @@ import { useProfile } from '@/stores/authStore';
 import { ClassRoster } from './ClassRoster';
 import { useClassStore } from '@/stores/classStore';
 import { useTaskStore } from '@/stores/taskStore';
-import { useEventStore } from '@/stores/eventStore';
 import { useTeacherStore } from '@/stores/teacherStore';
 import { useNoteStore } from '@/stores/noteStore';
 import { useUIStore } from '@/stores/uiStore';
@@ -80,10 +79,8 @@ export default function ClassDetailPage() {
   const remove = () => {
     const msg = isTeacher
       ? `Delete "${cls.name}" for everyone? Students lose access to its class notes.`
-      : `Leave "${cls.name}"? Your tasks for it stay as personal tasks.`;
+      : `Leave "${cls.name}"? Your tasks and private notes for it stay with you.`;
     if (!window.confirm(msg)) return;
-    useTaskStore.getState().detachClass(cls.id);
-    useEventStore.getState().detachClass(cls.id);
     if (isTeacher) useClassStore.getState().deleteClass(cls.id);
     else useClassStore.getState().leaveClass(cls.id, me.id);
     pushToast({ title: isTeacher ? 'Class deleted' : 'Left class', description: cls.name });

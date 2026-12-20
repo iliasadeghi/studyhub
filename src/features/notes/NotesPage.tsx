@@ -68,7 +68,8 @@ export default function NotesPage() {
   const createNote = () => {
     const blocked = noteBlockedReason(me.role);
     if (blocked) return toast({ title: 'Notes are off', description: blocked });
-    const classId = note?.classId ?? classes[0]?.id;
+    // The open note's class, if you're still in it.
+    const classId = classMap[note?.classId ?? '']?.id ?? classes[0]?.id;
     if (!classId) {
       toast({
         title: me.role === 'teacher' ? 'Create a class first' : 'Join a class first',

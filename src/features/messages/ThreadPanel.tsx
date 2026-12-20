@@ -23,9 +23,10 @@ export function ThreadPanel({ contact }: { contact: Contact }) {
   );
   const unread = messages.some((m) => !m.mine && !m.read);
 
-  // Live typing + presence channel once the conversation exists.
+  // Its full recent history, and live typing + presence, once the conversation exists.
   useEffect(() => {
     if (!conversationId) return;
+    void messageService.loadHistory(contact.id);
     const link = joinConversation(conversationId, contact.id);
     linkRef.current = link;
     return () => {

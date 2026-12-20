@@ -29,6 +29,17 @@ export async function remote(
   return false;
 }
 
+/**
+ * Undo one item's optimistic change after its write failed, keeping every other
+ * change made since. `prev` undefined means the item was new: drop it.
+ */
+export function revert<T extends { id: string }>(list: T[], id: string, prev: T | undefined): T[] {
+  if (!prev) return list.filter((x) => x.id !== id);
+  return list.some((x) => x.id === id)
+    ? list.map((x) => (x.id === id ? prev : x))
+    : [prev, ...list];
+}
+
 /** Throw on a Supabase error so callers can use try/catch. */
 export function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);

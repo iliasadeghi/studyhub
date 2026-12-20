@@ -3,7 +3,19 @@ import { create } from 'zustand';
 import type { ClassItem, Contact } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { classFromRow, classToRow, type ClassRow } from '@/services/rows';
-import { remote, unwrap } from './sync';
+import { remote, revert, unwrap } from './sync';
+import { useTaskStore } from './taskStore';
+import { useEventStore } from './eventStore';
+import { useNoteStore } from './noteStore';
+
+/** Mirror what the database does when you leave or delete a class: tasks and events stay, unlinked; class notes go. */
+function detach(classId: string) {
+  useTaskStore.getState().detachClass(classId);
+  useEventStore.getState().detachClass(classId);
+  useNoteStore.setState((s) => ({
+    notes: s.notes.filter((n) => !(n.classId === classId && n.visibility === 'class')),
+  }));
+}
 
 interface ClassState {
   classes: ClassItem[];
@@ -71,40 +83,44 @@ export const useClassStore = create<ClassState>()((set, get) => ({
     return item;
   },
   updateClass: (id, patch) => {
-    const before = get().classes;
-    set({ classes: before.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
+    const prev = get().classes.find((c) => c.id === id);
+    set((s) => ({ classes: s.classes.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
     void remote(
       supabase.from('classes').update(classToRow(patch)).eq('id', id),
-      () => set({ classes: before }),
+      () => set((s) => ({ classes: revert(s.classes, id, prev) })),
       'save the class',
     );
   },
   deleteClass: (id) => {
-    const before = get().classes;
-    set({ classes: before.filter((c) => c.id !== id) });
+    const prev = get().classes.find((c) => c.id === id);
+    set((s) => ({ classes: s.classes.filter((c) => c.id !== id) }));
     void remote(
       supabase.from('classes').delete().eq('id', id),
-      () => set({ classes: before }),
+      () => set((s) => ({ classes: sortByOrder(revert(s.classes, id, prev)) })),
       'delete the class',
-    );
+    ).then((ok) => ok && detach(id));
   },
   leaveClass: (id, studentId) => {
-    const before = get().classes;
-    set({ classes: before.filter((c) => c.id !== id) });
+    const prev = get().classes.find((c) => c.id === id);
+    set((s) => ({ classes: s.classes.filter((c) => c.id !== id) }));
     void remote(
       supabase.from('class_members').delete().eq('class_id', id).eq('student_id', studentId),
-      () => set({ classes: before }),
+      () => set((s) => ({ classes: sortByOrder(revert(s.classes, id, prev)) })),
       'leave the class',
-    );
+    ).then((ok) => ok && detach(id));
   },
   removeStudent: (classId, studentId) => {
-    const before = get().rosters;
-    set({
-      rosters: { ...before, [classId]: (before[classId] ?? []).filter((s) => s.id !== studentId) },
-    });
+    const prev = get().rosters[classId]?.find((s) => s.id === studentId);
+    const roster = (s: ClassState) => s.rosters[classId] ?? [];
+    set((s) => ({
+      rosters: { ...s.rosters, [classId]: roster(s).filter((x) => x.id !== studentId) },
+    }));
     void remote(
       supabase.from('class_members').delete().eq('class_id', classId).eq('student_id', studentId),
-      () => set({ rosters: before }),
+      () =>
+        set((s) => ({
+          rosters: { ...s.rosters, [classId]: revert(roster(s), studentId, prev) },
+        })),
       'remove the student',
     );
   },
@@ -121,8 +137,10 @@ export const useClassStore = create<ClassState>()((set, get) => ({
       };
     }),
   joinClass: async (code) => {
-    const classId = unwrap(await supabase.rpc('join_class', { code }));
-    return classId as string;
+    // null = wrong code (the server keeps count of wrong tries)
+    const classId = unwrap(await supabase.rpc('join_class', { code })) as string | null;
+    if (!classId) throw new Error('No class found with that code');
+    return classId;
   },
   moveClass: (id, direction) => {
     const list = [...get().classes];

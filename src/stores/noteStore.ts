@@ -3,7 +3,7 @@ import type { Note, NoteVisibility } from '@/types';
 import { supabase } from '@/lib/supabase';
 import type { NoteRow } from '@/services/rows';
 import { currentUserId } from './authStore';
-import { newId, remote } from './sync';
+import { newId, remote, revert } from './sync';
 
 const FONT_KEY = 'studyhub:note-font';
 
@@ -54,8 +54,7 @@ export const useNoteStore = create<NoteState>()((set, get) => ({
       createdAt: now,
       updatedAt: now,
     };
-    const before = get().notes;
-    set({ notes: [note, ...before] });
+    set((s) => ({ notes: [note, ...s.notes] }));
     void remote(
       supabase.from('notes').insert({
         id: note.id,
@@ -65,15 +64,14 @@ export const useNoteStore = create<NoteState>()((set, get) => ({
         content: note.content,
         visibility,
       }),
-      () => set({ notes: before }),
+      () => set((s) => ({ notes: revert(s.notes, note.id, undefined) })),
       'create the note',
     );
     return note;
   },
   updateNote: (id, patch) => {
-    const before = get().notes;
     const me = currentUserId();
-    const cur = before.find((n) => n.id === id);
+    const cur = get().notes.find((n) => n.id === id);
     if (!cur || cur.authorId !== me) return;
     const visibility = patch.visibility ?? cur.visibility;
     const next: Note = {
@@ -83,40 +81,51 @@ export const useNoteStore = create<NoteState>()((set, get) => ({
       kind: visibility === 'class' ? 'teacher' : 'mine',
       updatedAt: new Date().toISOString(),
     };
-    set({ notes: before.map((n) => (n.id === id ? next : n)) });
+    set((s) => ({ notes: s.notes.map((n) => (n.id === id ? next : n)) }));
     const row: Partial<NoteRow> = {};
     if (patch.title !== undefined) row.title = patch.title;
     if (patch.content !== undefined) row.content = patch.content;
     if (patch.unit !== undefined) row.unit = patch.unit;
-    if (patch.classId !== undefined) row.class_id = patch.classId;
+    // The editor always sends its class; a note whose class is gone has '' here.
+    if (patch.classId !== undefined && patch.classId !== cur.classId) row.class_id = patch.classId;
     if (patch.visibility !== undefined) row.visibility = patch.visibility;
     void remote(
       supabase.from('notes').update(row).eq('id', id),
-      () => set({ notes: before }),
+      () => set((s) => ({ notes: revert(s.notes, id, cur) })),
       'save the note',
     );
   },
   deleteNote: (id) => {
-    const before = get();
-    set({
-      notes: before.notes.filter((n) => n.id !== id),
-      bookmarks: before.bookmarks.filter((b) => b !== id),
-    });
+    const prev = get().notes.find((n) => n.id === id);
+    const bookmarked = get().bookmarks.includes(id);
+    set((s) => ({
+      notes: s.notes.filter((n) => n.id !== id),
+      bookmarks: s.bookmarks.filter((b) => b !== id),
+    }));
     void remote(
       supabase.from('notes').delete().eq('id', id),
-      () => set({ notes: before.notes, bookmarks: before.bookmarks }),
+      () =>
+        set((s) => ({
+          notes: revert(s.notes, id, prev),
+          bookmarks: bookmarked ? [...s.bookmarks, id] : s.bookmarks,
+        })),
       'delete the note',
     );
   },
   toggleBookmark: (id) => {
-    const before = get().bookmarks;
-    const on = !before.includes(id);
-    set({ bookmarks: on ? [...before, id] : before.filter((b) => b !== id) });
+    const on = !get().bookmarks.includes(id);
+    const flip = (keep: boolean) =>
+      set((s) => ({
+        bookmarks: keep
+          ? [...s.bookmarks.filter((b) => b !== id), id]
+          : s.bookmarks.filter((b) => b !== id),
+      }));
+    flip(on);
     void remote(
       supabase
         .from('note_views')
         .upsert({ note_id: id, bookmarked: on }, { onConflict: 'user_id,note_id' }),
-      () => set({ bookmarks: before }),
+      () => flip(!on),
       'update the bookmark',
     );
   },

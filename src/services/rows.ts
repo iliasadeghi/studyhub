@@ -70,7 +70,8 @@ export interface TaskRow {
 
 export interface NoteRow {
   id: string;
-  class_id: string;
+  /** null once the class is deleted (private notes outlive it) */
+  class_id: string | null;
   author_id: string;
   unit: string;
   title: string;
@@ -204,7 +205,7 @@ export function taskToRow(t: Partial<Task>) {
 
 export const noteFromRow = (r: NoteRow): Note => ({
   id: r.id,
-  classId: r.class_id,
+  classId: r.class_id ?? '',
   authorId: r.author_id,
   unit: r.unit,
   title: r.title,
