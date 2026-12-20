@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import type { ClassItem, Contact } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { classFromRow, classToRow, type ClassRow } from '@/services/rows';
-import { remote, revert, unwrap } from './sync';
+import { remote, restore, revert, unwrap } from './sync';
 import { useTaskStore } from './taskStore';
 import { useEventStore } from './eventStore';
 import { useNoteStore } from './noteStore';
@@ -96,7 +96,7 @@ export const useClassStore = create<ClassState>()((set, get) => ({
     set((s) => ({ classes: s.classes.filter((c) => c.id !== id) }));
     void remote(
       supabase.from('classes').delete().eq('id', id),
-      () => set((s) => ({ classes: sortByOrder(revert(s.classes, id, prev)) })),
+      () => set((s) => ({ classes: sortByOrder(restore(s.classes, prev)) })),
       'delete the class',
     ).then((ok) => ok && detach(id));
   },
@@ -105,7 +105,7 @@ export const useClassStore = create<ClassState>()((set, get) => ({
     set((s) => ({ classes: s.classes.filter((c) => c.id !== id) }));
     void remote(
       supabase.from('class_members').delete().eq('class_id', id).eq('student_id', studentId),
-      () => set((s) => ({ classes: sortByOrder(revert(s.classes, id, prev)) })),
+      () => set((s) => ({ classes: sortByOrder(restore(s.classes, prev)) })),
       'leave the class',
     ).then((ok) => ok && detach(id));
   },
@@ -119,7 +119,7 @@ export const useClassStore = create<ClassState>()((set, get) => ({
       supabase.from('class_members').delete().eq('class_id', classId).eq('student_id', studentId),
       () =>
         set((s) => ({
-          rosters: { ...s.rosters, [classId]: revert(roster(s), studentId, prev) },
+          rosters: { ...s.rosters, [classId]: restore(roster(s), prev) },
         })),
       'remove the student',
     );

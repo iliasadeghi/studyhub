@@ -87,6 +87,12 @@ export function NoteEditor({ note, classes }: { note: Note; classes: ClassItem[]
               value={draft.classId}
               onChange={(e) => setDraft({ ...draft, classId: e.target.value })}
             >
+              {/* A class you left or that was deleted: show it as unsorted, not as your first class. */}
+              {!classes.some((c) => c.id === draft.classId) && (
+                <option value={draft.classId} disabled>
+                  Unsorted
+                </option>
+              )}
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}

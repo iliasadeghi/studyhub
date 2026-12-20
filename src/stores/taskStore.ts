@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { Task, TaskStatus } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { taskToRow } from '@/services/rows';
-import { newId, remote, revert } from './sync';
+import { newId, remote, restore, revert } from './sync';
 
 export type TaskInput = Partial<Omit<Task, 'id' | 'createdAt'>> & { title: string };
 
@@ -69,7 +69,7 @@ export const useTaskStore = create<TaskState>()((set, get) => {
 
   const upsert = (task: Task, action: string) => {
     const prev = get().tasks.find((t) => t.id === task.id);
-    set((s) => ({ tasks: revert(s.tasks, task.id, task) }));
+    set((s) => ({ tasks: restore(revert(s.tasks, task.id, task), task) }));
     void remote(
       supabase.from('tasks').upsert(taskToRow(task)),
       () => set((s) => ({ tasks: revert(s.tasks, task.id, prev) })),
@@ -98,7 +98,7 @@ export const useTaskStore = create<TaskState>()((set, get) => {
       set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) }));
       void remote(
         supabase.from('tasks').delete().eq('id', id),
-        () => set((s) => ({ tasks: revert(s.tasks, id, task) })),
+        () => set((s) => ({ tasks: restore(s.tasks, task) })),
         'delete the task',
       );
       return task;
