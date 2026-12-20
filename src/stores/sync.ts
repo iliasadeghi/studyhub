@@ -30,14 +30,17 @@ export async function remote(
 }
 
 /**
- * Undo one item's optimistic change after its write failed, keeping every other
- * change made since. `prev` undefined means the item was new: drop it.
+ * Undo a failed create or edit of one item, keeping every other change made
+ * since. `prev` undefined means the item was new: drop it. An item deleted in
+ * the meantime stays deleted.
  */
 export function revert<T extends { id: string }>(list: T[], id: string, prev: T | undefined): T[] {
-  if (!prev) return list.filter((x) => x.id !== id);
-  return list.some((x) => x.id === id)
-    ? list.map((x) => (x.id === id ? prev : x))
-    : [prev, ...list];
+  return prev ? list.map((x) => (x.id === id ? prev : x)) : list.filter((x) => x.id !== id);
+}
+
+/** Undo a failed delete: put the item back unless it's already there. */
+export function restore<T extends { id: string }>(list: T[], item: T | undefined): T[] {
+  return !item || list.some((x) => x.id === item.id) ? list : [item, ...list];
 }
 
 /** Throw on a Supabase error so callers can use try/catch. */

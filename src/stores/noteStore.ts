@@ -3,7 +3,7 @@ import type { Note, NoteVisibility } from '@/types';
 import { supabase } from '@/lib/supabase';
 import type { NoteRow } from '@/services/rows';
 import { currentUserId } from './authStore';
-import { newId, remote, revert } from './sync';
+import { newId, remote, restore, revert } from './sync';
 
 const FONT_KEY = 'studyhub:note-font';
 
@@ -106,7 +106,7 @@ export const useNoteStore = create<NoteState>()((set, get) => ({
       supabase.from('notes').delete().eq('id', id),
       () =>
         set((s) => ({
-          notes: revert(s.notes, id, prev),
+          notes: restore(s.notes, prev),
           bookmarks: bookmarked ? [...s.bookmarks, id] : s.bookmarks,
         })),
       'delete the note',

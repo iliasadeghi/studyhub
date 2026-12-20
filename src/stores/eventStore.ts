@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { Booking, CalendarEvent } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { bookingFromRow, eventToRow, type BookingRow } from '@/services/rows';
-import { newId, remote, revert, unwrap } from './sync';
+import { newId, remote, restore, revert, unwrap } from './sync';
 
 interface EventState {
   events: CalendarEvent[];
@@ -52,7 +52,7 @@ export const useEventStore = create<EventState>()((set, get) => ({
     set((s) => ({ events: s.events.filter((e) => e.id !== id) }));
     void remote(
       supabase.from('events').delete().eq('id', id),
-      () => set((s) => ({ events: revert(s.events, id, prev) })),
+      () => set((s) => ({ events: restore(s.events, prev) })),
       'delete the event',
     );
   },
