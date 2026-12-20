@@ -103,12 +103,7 @@ do $$ begin
     if sqlerrm like 'FAIL:%' then raise; end if;
   end;
 
-  begin
-    perform public.join_class('WRONG1');
-    raise exception 'FAIL: joined with a wrong code';
-  exception when raise_exception then
-    if sqlerrm like 'FAIL:%' then raise; end if;
-  end;
+  if public.join_class('WRONG1') is not null then raise exception 'FAIL: joined with a wrong code'; end if;
 
   -- Role cannot be escalated after sign-up.
   update public.profiles set role = 'teacher' where id = auth.uid();
@@ -177,8 +172,10 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
 
-  -- Join a second class, link a task and an event to it, then leave.
+  -- Join a second class, link a task, an event and a private note to it, then leave.
   perform public.join_class('RLS002');
+  insert into public.notes (id, class_id, title)
+    values ('00000000-0000-4000-8000-0000000000b2', '00000000-0000-4000-8000-0000000000c2', 'My chemistry notes');
   insert into public.tasks (id, title, due_at, class_id)
     values ('00000000-0000-4000-8000-0000000000d1', 'Chemistry lab', now() + interval '3 days', '00000000-0000-4000-8000-0000000000c2');
   insert into public.events (id, title, starts_at, ends_at, class_id)
@@ -215,6 +212,39 @@ do $$ begin
   begin
     perform public.booked_slots('00000000-0000-4000-8000-0000000000a1');
     raise exception 'FAIL: a stranger listed a teacher''s booked slots';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Teacher deletes RLS Chemistry: its class notes go, students' private notes stay.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
+do $$ begin
+  insert into public.notes (id, class_id, title, visibility)
+    values ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000c2', 'Chemistry class note', 'class');
+  delete from public.classes where id = '00000000-0000-4000-8000-0000000000c2';
+  if exists (select 1 from public.notes where id = '00000000-0000-4000-8000-0000000000b1') then
+    raise exception 'FAIL: a deleted class kept its class notes';
+  end if;
+end $$;
+
+-- Student two: private note kept; a booking can only be cancelled.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a3","role":"authenticated"}', true);
+do $$ begin
+  if not exists (select 1 from public.notes where id = '00000000-0000-4000-8000-0000000000b2' and class_id is null) then
+    raise exception 'FAIL: deleting a class destroyed a student''s private note';
+  end if;
+  begin
+    update public.bookings set teacher_id = '00000000-0000-4000-8000-0000000000a5';
+    raise exception 'FAIL: a student moved a booking to another teacher';
+  exception when insufficient_privilege then null;
+  end;
+  update public.bookings set status = 'cancelled';
+  if exists (select 1 from public.bookings where status <> 'cancelled') then
+    raise exception 'FAIL: a student could not cancel their booking';
+  end if;
+  begin
+    update public.bookings set status = 'booked';
+    raise exception 'FAIL: a cancelled booking was booked again';
   exception when insufficient_privilege then null;
   end;
 end $$;
@@ -323,12 +353,22 @@ select public.admin_update_settings('{"signup_policy": "domain", "allowed_domain
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a3","role":"authenticated"}', true);
 do $$ begin
   if exists (select 1 from public.classes) then raise exception 'FAIL: archived class is still visible to members'; end if;
-  begin
-    perform public.join_class('RLS001');
-    raise exception 'FAIL: joined an archived class';
-  exception when raise_exception then
-    if sqlerrm like 'FAIL:%' then raise; end if;
-  end;
+  if public.join_class('RLS001') is not null then raise exception 'FAIL: joined an archived class'; end if;
+end $$;
+
+-- Guessing join codes is limited to 10 wrong tries an hour.
+do $$
+declare blocked boolean := false;
+begin
+  for i in 1..12 loop
+    begin
+      perform public.join_class('NOPE' || i);
+    exception when raise_exception then
+      blocked := true;
+      exit;
+    end;
+  end loop;
+  if not blocked then raise exception 'FAIL: wrong join codes are not rate limited'; end if;
 end $$;
 
 -- ---------- Sign-up policy is enforced by the database ----------

@@ -28,6 +28,8 @@ interface PeopleState {
   setConversation: (contactId: string, conversationId: string) => void;
   /** Add or replace a message (dedupes optimistic copies by id). */
   putMessage: (msg: Message) => void;
+  /** Add older history; messages already here are kept as they are. */
+  addMessages: (msgs: Message[]) => void;
   removeMessage: (id: string) => void;
   markThreadReadLocal: (contactId: string) => void;
   setTyping: (contactId: string, typing: boolean) => void;
@@ -62,6 +64,15 @@ export const useTeacherStore = create<PeopleState>()((set) => ({
       const messages = exists
         ? s.messages.map((m) => (m.id === msg.id ? msg : m))
         : [...s.messages, msg];
+      messages.sort((a, b) => a.sentAt.localeCompare(b.sentAt));
+      return { messages };
+    }),
+  addMessages: (msgs) =>
+    set((s) => {
+      const have = new Set(s.messages.map((m) => m.id));
+      const added = msgs.filter((m) => !have.has(m.id));
+      if (added.length === 0) return s;
+      const messages = [...s.messages, ...added];
       messages.sort((a, b) => a.sentAt.localeCompare(b.sentAt));
       return { messages };
     }),

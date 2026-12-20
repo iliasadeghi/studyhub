@@ -16,13 +16,6 @@ import { toast } from '@/stores/uiStore';
 import { contactFromProfile, messageFromRow } from './userData';
 import type { ConversationRow, MessageRow, ProfileRow } from './rows';
 
-export interface MessageService {
-  send(contactId: string, body: string): Promise<Message | null>;
-  markRead(contactId: string): Promise<void>;
-  /** Subscribe to incoming messages from other people. Returns an unsubscribe function. */
-  onIncoming(cb: (msg: Message) => void): () => void;
-}
-
 export interface MessageTemplate {
   id: string;
   label: string;
@@ -133,8 +126,8 @@ async function contactForConversation(conversationId: string): Promise<string | 
   return other;
 }
 
-export const messageService: MessageService = {
-  async send(contactId, body) {
+export const messageService = {
+  async send(contactId: string, body: string): Promise<Message | null> {
     const text = body.trim();
     if (!text) return null;
     const store = useTeacherStore.getState();
@@ -178,7 +171,23 @@ export const messageService: MessageService = {
     }
   },
 
-  async markRead(contactId) {
+  /** Load one conversation's latest 200 messages: sign-in only loads the newest across all chats. */
+  async loadHistory(contactId: string) {
+    const conversationId = useTeacherStore.getState().conversations[contactId];
+    if (!conversationId) return;
+    const { data } = await supabase
+      .from('messages')
+      .select('*')
+      .eq('conversation_id', conversationId)
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (data)
+      useTeacherStore
+        .getState()
+        .addMessages((data as MessageRow[]).map((r) => messageFromRow(r, me(), contactId)));
+  },
+
+  async markRead(contactId: string) {
     const store = useTeacherStore.getState();
     const conversationId = store.conversations[contactId];
     if (!conversationId) return;
@@ -188,7 +197,8 @@ export const messageService: MessageService = {
     await supabase.rpc('mark_conversation_read', { cid: conversationId });
   },
 
-  onIncoming(cb) {
+  /** Subscribe to incoming messages from other people. Returns an unsubscribe function. */
+  onIncoming(cb: (msg: Message) => void) {
     listeners.add(cb);
     return () => {
       listeners.delete(cb);

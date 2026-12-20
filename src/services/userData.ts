@@ -133,8 +133,10 @@ export async function loadUserData(profile: Profile): Promise<void> {
               convRows.map((c) => c.id),
             )
             // Newest first so a long history keeps its latest messages; reversed below.
+            // shortcut: newest 1000 across all chats (Supabase's row cap); each thread
+            // loads its own history when opened (messageService.loadHistory).
             .order('created_at', { ascending: false })
-            .limit(2000),
+            .limit(1000),
         ).then((rows) => rows.reverse())
       : Promise.resolve([]),
   ]);
@@ -164,8 +166,11 @@ export async function loadUserData(profile: Profile): Promise<void> {
   useTaskStore.getState().hydrate(taskRows.map(taskFromRow));
   useEventStore.getState().hydrate(eventRows.map(eventFromRow), bookingRows.map(bookingFromRow));
   useNoteStore.getState().hydrate({
-    // Notes of archived classes stay hidden with their class.
-    notes: noteRows.filter((n) => classIds.includes(n.class_id)).map(noteFromRow),
+    // Your own notes always show, even after leaving or losing their class; other
+    // people's notes only with a class you can see (archived classes hide theirs).
+    notes: noteRows
+      .filter((n) => n.author_id === me || classIds.includes(n.class_id ?? ''))
+      .map(noteFromRow),
     bookmarks: viewRows.filter((v) => v.bookmarked).map((v) => v.note_id),
     lastViewed: Object.fromEntries(
       viewRows.filter((v) => v.last_viewed).map((v) => [v.note_id, v.last_viewed as string]),
