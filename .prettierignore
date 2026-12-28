@@ -1,3 +1,11 @@
 dist
 node_modules
 package-lock.json
+
+# vercel.json pins the hash of the inline script here, so its exact text matters
+index.html
+
+# Installed tools and generated files
+.claude
+graphify-out
+.graphify-venv
