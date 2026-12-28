@@ -118,6 +118,58 @@ do $$ begin
   if exists (select 1 from public.messages) then raise exception 'FAIL: joining a class exposed another student''s messages'; end if;
 end $$;
 
+-- search_tasks: only your own tasks, several values per filter, paging, and the
+-- same priority scores as src/utils/priority.test.ts (all as student two).
+do $$
+declare
+  noon timestamptz := '2026-03-10 12:00+00';
+  ends timestamptz[] := array['2026-03-10 23:59:59+00', '2026-03-11 23:59:59+00', '2026-03-17 00:00+00'];
+  scores int[];
+  r jsonb;
+begin
+  if (public.search_tasks()->>'total')::int <> 1 then raise exception 'FAIL: search_tasks shows someone else''s tasks'; end if;
+  delete from public.tasks;
+  insert into public.tasks (title, type, importance, estimated_minutes, due_at, status) values
+    ('Overdue test', 'test', 'high', 120, noon - interval '1 hour', 'todo'),
+    ('Quiz tomorrow', 'quiz', 'medium', 60, noon + interval '30 hours', 'in_progress'),
+    ('Homework 100%', 'homework', 'medium', 30, noon + interval '72 hours', 'todo'),
+    ('Reading later', 'reading', 'low', 10, noon + interval '30 days', 'todo'),
+    ('Finished project', 'project', 'high', 60, noon - interval '2 days', 'done');
+
+  select array_agg(public.task_score(t, noon) order by t.due_at) into scores from public.tasks t;
+  if scores is distinct from array[0, 100, 71, 58, 11] then
+    raise exception 'FAIL: task_score no longer matches computePriority: %', scores;
+  end if;
+
+  r := public.search_tasks(types => array['quiz', 'reading'], at_time => noon, due_ends => ends);
+  if (r->>'total')::int <> 2 then raise exception 'FAIL: two types should match two tasks: %', r; end if;
+  r := public.search_tasks(statuses => array['todo', 'done'], types => array['test', 'project', 'quiz'], at_time => noon);
+  if (r->>'total')::int <> 2 then raise exception 'FAIL: filters should combine: %', r; end if;
+  r := public.search_tasks(priorities => array['critical', 'low'], at_time => noon);
+  if (r->>'total')::int <> 3 then raise exception 'FAIL: two priorities should match three open tasks: %', r; end if;
+  r := public.search_tasks(class_ids => '{}', include_personal => true);
+  if (r->>'total')::int <> 5 then raise exception 'FAIL: personal filter: %', r; end if;
+  r := public.search_tasks(class_ids => array['00000000-0000-4000-8000-0000000000c1']::uuid[]);
+  if (r->>'total')::int <> 0 or (r->>'pages')::int <> 1 then raise exception 'FAIL: class filter: %', r; end if;
+  if (public.search_tasks(search => '0%')->>'total')::int <> 1 then raise exception 'FAIL: search should match %% literally'; end if;
+
+  r := public.search_tasks(page_size => 2, page_number => 2, at_time => noon, due_ends => ends);
+  if (r->>'pages')::int <> 3 or r->'tasks'->0->>'title' <> 'Homework 100%' or r->'tasks'->1->>'title' <> 'Reading later' then
+    raise exception 'FAIL: list page 2: %', r;
+  end if;
+  if r->'sections' <> '{"overdue": 1, "tomorrow": 1, "thisWeek": 1, "later": 1, "done": 1}' then
+    raise exception 'FAIL: due groups: %', r->'sections';
+  end if;
+  r := public.search_tasks(page_size => 2, page_number => 99);
+  if (r->>'page')::int <> 3 or jsonb_array_length(r->'tasks') <> 1 then raise exception 'FAIL: past the last page: %', r; end if;
+  r := public.search_tasks(view_mode => 'board', page_size => 2, page_number => 2, sort_by => 'title');
+  if (r->>'pages')::int <> 2 or r->'tasks'->0->>'title' <> 'Reading later' or jsonb_array_length(r->'tasks') <> 1 then
+    raise exception 'FAIL: board should page each column: %', r;
+  end if;
+  r := public.search_tasks(view_mode => 'matrix', at_time => noon);
+  if r->'sections' <> '{"do": 1, "delegate": 1, "eliminate": 2}' then raise exception 'FAIL: quadrants: %', r->'sections'; end if;
+end $$;
+
 -- ---------- Teacher ----------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
 

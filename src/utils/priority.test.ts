@@ -131,3 +131,43 @@ describe('rankTasks', () => {
     expect(rankTasks([a, b, c], NOW).map((t) => t.id)).toEqual(['b', 'a']);
   });
 });
+
+// The same five tasks and scores are checked against the SQL task_score() in
+// supabase/tests/rls_checks.sql. If you change the scoring, change both.
+describe('parity with the database', () => {
+  it.each([
+    [
+      'finished project',
+      {
+        type: 'project',
+        importance: 'high',
+        estimatedMinutes: 60,
+        dueAt: hours(-48),
+        status: 'done',
+      },
+      0,
+    ],
+    [
+      'overdue test',
+      { type: 'test', importance: 'high', estimatedMinutes: 120, dueAt: hours(-1) },
+      100,
+    ],
+    [
+      'quiz tomorrow',
+      { type: 'quiz', importance: 'medium', estimatedMinutes: 60, dueAt: hours(30) },
+      71,
+    ],
+    [
+      'homework in 3 days',
+      { type: 'homework', importance: 'medium', estimatedMinutes: 30, dueAt: hours(72) },
+      58,
+    ],
+    [
+      'reading next month',
+      { type: 'reading', importance: 'low', estimatedMinutes: 10, dueAt: hours(720) },
+      11,
+    ],
+  ] as [string, Partial<Task>, number][])('%s', (_name, overrides, score) => {
+    expect(computePriority(task(overrides), NOW).score).toBe(score);
+  });
+});

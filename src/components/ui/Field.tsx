@@ -9,7 +9,7 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
-const control =
+export const control =
   'w-full rounded-sm border border-border bg-surface px-3 text-sm text-fg placeholder:text-subtle transition-colors duration-150 hover:border-border-strong focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent disabled:opacity-60';
 
 interface FieldProps {

@@ -11,18 +11,22 @@ import { makeAnnouncements, useDndSensors } from './dndUtils';
 import { QUADRANT_META, QUADRANT_ORDER } from './taskMeta';
 
 interface Props {
+  /** One page of tasks */
   tasks: Task[];
+  /** Tasks per quadrant across all pages */
+  totals: Record<string, number>;
+  /** Every matching task placed by hand, on any page */
+  overrides: Task[];
   classMap: Record<string, ClassItem>;
   now: Date;
 }
 
-export function MatrixView({ tasks, classMap, now }: Props) {
+export function MatrixView({ tasks, totals, overrides, classMap, now }: Props) {
   const sensors = useDndSensors();
   const updateTask = useTaskStore((s) => s.updateTask);
   const [activeId, setActiveId] = useState<string | null>(null);
   const open = tasks.filter((t) => t.status !== 'done');
   const active = open.find((t) => t.id === activeId);
-  const overrides = open.filter((t) => t.quadrantOverride);
   const byId = (id: string | number) => open.find((t) => t.id === id)?.title ?? 'task';
 
   const onDragEnd = (e: DragEndEvent) => {
@@ -86,7 +90,7 @@ export function MatrixView({ tasks, classMap, now }: Props) {
                   <p className="text-xs text-muted">{meta.hint}</p>
                 </div>
                 <span className="rounded-full bg-surface px-2 text-xs font-semibold text-muted">
-                  {items.length}
+                  {Math.max(totals[q] ?? 0, items.length)}
                 </span>
               </header>
               <ul className="flex flex-1 flex-col gap-2">

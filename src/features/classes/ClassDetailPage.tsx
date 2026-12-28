@@ -28,7 +28,7 @@ import { Button } from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/Tabs';
 import { EmptyState } from '@/components/ui/Misc';
 import { ListView } from '@/features/tasks/ListView';
-import { sortTasks } from '@/features/tasks/filters';
+import { sortByPriority } from '@/features/tasks/filters';
 import { TeacherProfileCard } from '@/features/teachers/TeacherProfileCard';
 import { BookingModal } from '@/features/teachers/BookingModal';
 import NotFoundPage from '@/features/NotFoundPage';
@@ -66,9 +66,8 @@ export default function ClassDetailPage() {
 
   const tab = (params.get('tab') as Tab) || 'overview';
   const setTab = (t: Tab) => setParams(t === 'overview' ? {} : { tab: t }, { replace: true });
-  const tasks = sortTasks(
+  const tasks = sortByPriority(
     allTasks.filter((t) => t.classId === cls.id),
-    'priority',
     now,
   );
   const notes = allNotes.filter((n) => n.classId === cls.id);

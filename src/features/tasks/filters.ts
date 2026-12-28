@@ -3,64 +3,41 @@ import { computePriority } from '@/utils/priority';
 
 export type SortKey = 'priority' | 'due' | 'title' | 'created';
 
+/** Stands for tasks without a class in `classIds`. */
+export const PERSONAL = 'none';
+
+/** Each list can hold several values; empty = any. Applied by the search_tasks database function. */
 export interface TaskFilters {
   search: string;
-  classId: string;
-  type: TaskType | 'all';
-  status: TaskStatus | 'all';
-  priority: PriorityLevel | 'all';
+  classIds: string[];
+  types: TaskType[];
+  statuses: TaskStatus[];
+  priorities: PriorityLevel[];
   sort: SortKey;
 }
 
 export const DEFAULT_FILTERS: TaskFilters = {
   search: '',
-  classId: 'all',
-  type: 'all',
-  status: 'all',
-  priority: 'all',
+  classIds: [],
+  types: [],
+  statuses: [],
+  priorities: [],
   sort: 'priority',
 };
 
 export function activeFilterCount(f: TaskFilters): number {
   return [
-    f.classId !== 'all',
-    f.type !== 'all',
-    f.status !== 'all',
-    f.priority !== 'all',
+    f.classIds.length > 0,
+    f.types.length > 0,
+    f.statuses.length > 0,
+    f.priorities.length > 0,
     !!f.search.trim(),
   ].filter(Boolean).length;
 }
 
-export function sortTasks(tasks: Task[], sort: SortKey, now: Date): Task[] {
-  const scored = tasks.map((t) => ({ t, score: computePriority(t, now).score }));
-  scored.sort((a, b) => {
-    switch (sort) {
-      case 'priority':
-        return b.score - a.score || a.t.dueAt.localeCompare(b.t.dueAt);
-      case 'due':
-        return a.t.dueAt.localeCompare(b.t.dueAt);
-      case 'title':
-        return a.t.title.localeCompare(b.t.title);
-      case 'created':
-        return b.t.createdAt.localeCompare(a.t.createdAt);
-    }
-  });
-  return scored.map((s) => s.t);
-}
-
-export function applyFilters(tasks: Task[], f: TaskFilters, now: Date): Task[] {
-  const q = f.search.trim().toLowerCase();
-  const filtered = tasks.filter((t) => {
-    if (f.classId !== 'all' && (t.classId ?? 'none') !== f.classId) return false;
-    if (f.type !== 'all' && t.type !== f.type) return false;
-    if (f.status !== 'all' && t.status !== f.status) return false;
-    if (
-      f.priority !== 'all' &&
-      (t.status === 'done' || computePriority(t, now).level !== f.priority)
-    )
-      return false;
-    if (q && !`${t.title} ${t.description}`.toLowerCase().includes(q)) return false;
-    return true;
-  });
-  return sortTasks(filtered, f.sort, now);
+export function sortByPriority(tasks: Task[], now: Date): Task[] {
+  return tasks
+    .map((t) => ({ t, score: computePriority(t, now).score }))
+    .sort((a, b) => b.score - a.score || a.t.dueAt.localeCompare(b.t.dueAt))
+    .map((s) => s.t);
 }

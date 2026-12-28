@@ -1,6 +1,7 @@
 import {
   addDays,
   differenceInCalendarDays,
+  endOfDay,
   endOfWeek,
   format,
   isBefore,
@@ -30,6 +31,18 @@ export function isOverdue(task: Pick<Task, 'dueAt' | 'status'>, now: Date = new 
   return task.status !== 'done' && isBefore(new Date(task.dueAt), now);
 }
 
+/** Last moment of today, tomorrow and "this week", in local time. */
+export function dueGroupEnds(now: Date, weekStartsOn: 0 | 1 = 1) {
+  const weekEnd = endOfWeek(now, { weekStartsOn });
+  // Always treat at least the next 7 days as "this week" so weekends aren't empty.
+  const sevenDays = addDays(startOfDay(now), 7);
+  return {
+    today: endOfDay(now),
+    tomorrow: endOfDay(addDays(now, 1)),
+    thisWeek: weekEnd > sevenDays ? weekEnd : sevenDays,
+  };
+}
+
 export function dueGroupFor(
   task: Pick<Task, 'dueAt' | 'status'>,
   now: Date = new Date(),
@@ -39,11 +52,7 @@ export function dueGroupFor(
   if (isOverdue(task, now)) return 'overdue';
   if (isSameDay(due, now)) return 'today';
   if (isSameDay(due, addDays(now, 1))) return 'tomorrow';
-  const weekEnd = endOfWeek(now, { weekStartsOn });
-  // Always treat at least the next 7 days as "this week" so weekends aren't empty.
-  const sevenDays = addDays(startOfDay(now), 7);
-  const horizon = weekEnd.getTime() > sevenDays.getTime() ? weekEnd : sevenDays;
-  if (due.getTime() <= horizon.getTime()) return 'thisWeek';
+  if (due <= dueGroupEnds(now, weekStartsOn).thisWeek) return 'thisWeek';
   return 'later';
 }
 
