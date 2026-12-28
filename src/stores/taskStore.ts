@@ -55,6 +55,7 @@ export function makeTask(input: TaskInput): Task {
     gradeMax: 100,
     submissionText: '',
     submissionLink: '',
+    submissionFiles: [],
     submittedAt: null,
     grade: null,
     feedback: '',

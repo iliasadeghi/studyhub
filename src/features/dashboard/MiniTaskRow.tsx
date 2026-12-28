@@ -6,9 +6,9 @@ import { isOverdue } from '@/utils/dates';
 import { SubjectTag } from '@/components/ui/Badge';
 import { TaskCheckbox } from '@/components/ui/TaskCheckbox';
 import { checkboxLabel } from '@/features/tasks/taskMeta';
+import { useOpenTask } from '@/features/tasks/useOpenTask';
 import { useTaskActions } from '@/features/tasks/useTaskActions';
 import { useIsTeacher } from '@/stores/authStore';
-import { useUIStore } from '@/stores/uiStore';
 
 export function MiniTaskRow({
   task,
@@ -25,7 +25,7 @@ export function MiniTaskRow({
   showClass?: boolean;
 }) {
   const { toggleComplete } = useTaskActions();
-  const openTaskForm = useUIStore((s) => s.openTaskForm);
+  const openTask = useOpenTask();
   const done = task.status === 'done';
   const isTeacher = useIsTeacher();
   const overdue = !isTeacher && isOverdue(task, now);
@@ -42,7 +42,7 @@ export function MiniTaskRow({
       <div className="min-w-0 flex-1">
         <button
           type="button"
-          onClick={() => openTaskForm(task)}
+          onClick={() => openTask(task)}
           className={cn(
             'block max-w-full truncate text-left font-medium hover:text-accent-text hover:underline',
             done && !isTeacher && 'text-muted line-through',

@@ -3,18 +3,19 @@ import type { Task, TaskStatus } from '@/types';
 import { useIsTeacher } from '@/stores/authStore';
 import { useTaskStore } from '@/stores/taskStore';
 import { useUIStore } from '@/stores/uiStore';
+import { useOpenTask } from './useOpenTask';
 
 /** Task mutations that come with toasts, undo, and celebration. */
 export function useTaskActions() {
   const pushToast = useUIStore((s) => s.pushToast);
   const celebrate = useUIStore((s) => s.celebrate);
-  const openTaskForm = useUIStore((s) => s.openTaskForm);
+  const openTask = useOpenTask();
   const isTeacher = useIsTeacher();
 
   const toggleComplete = useCallback(
     (task: Task, origin?: { x: number; y: number }) => {
       // The teacher's tasks are finished by handing in work.
-      if (task.assignmentId) return openTaskForm(task);
+      if (task.assignmentId) return openTask(task);
       const store = useTaskStore.getState();
       const before = store.toggleComplete(task.id);
       if (!before) return;
@@ -28,7 +29,7 @@ export function useTaskActions() {
         });
       }
     },
-    [pushToast, celebrate, openTaskForm],
+    [pushToast, celebrate, openTask],
   );
 
   const setStatus = useCallback(

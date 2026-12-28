@@ -11,6 +11,7 @@ import { formatDue, greeting, isOverdue } from '@/utils/dates';
 import { formatMinutes, pluralize } from '@/utils/format';
 import { computePriority, rankTasks } from '@/utils/priority';
 import { centerOf } from '@/utils/themeTransition';
+import { useOpenTask } from '@/features/tasks/useOpenTask';
 import { useTaskActions } from '@/features/tasks/useTaskActions';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Misc';
@@ -33,6 +34,7 @@ function StudentDashboard() {
   const name = useProfile().fullName.split(' ')[0];
   const weekStartsOn = useSettingsStore((s) => s.weekStartsOn);
   const openTaskForm = useUIStore((s) => s.openTaskForm);
+  const openTask = useOpenTask();
   const { toggleComplete } = useTaskActions();
   const navigate = useNavigate();
   const now = useNow();
@@ -83,7 +85,7 @@ function StudentDashboard() {
           ]}
           actions={
             next.assignmentId ? (
-              <Button size="lg" onClick={() => openTaskForm(next)}>
+              <Button size="lg" onClick={() => openTask(next)}>
                 Hand in work
               </Button>
             ) : (
@@ -91,7 +93,7 @@ function StudentDashboard() {
                 <Button size="lg" onClick={(e) => toggleComplete(next, centerOf(e.currentTarget))}>
                   Mark as done
                 </Button>
-                <Button size="lg" variant="secondary" onClick={() => openTaskForm(next)}>
+                <Button size="lg" variant="secondary" onClick={() => openTask(next)}>
                   Open task
                 </Button>
               </>

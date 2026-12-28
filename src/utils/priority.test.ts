@@ -32,6 +32,7 @@ function task(overrides: Partial<Task> = {}): Task {
     gradeMax: 100,
     submissionText: '',
     submissionLink: '',
+    submissionFiles: [],
     submittedAt: null,
     grade: null,
     feedback: '',

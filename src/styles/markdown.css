@@ -17,7 +17,7 @@
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.25;
-  scroll-margin-top: 88px;
+  scroll-margin-top: var(--sticky-top, 88px);
 }
 .md h1 {
   font-size: 1.85em;

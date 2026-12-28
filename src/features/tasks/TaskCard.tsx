@@ -23,6 +23,7 @@ import { useIsTeacher } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
 import { PriorityBadge } from './PriorityBadge';
 import { checkboxLabel, STATUS_META, STATUS_ORDER, TYPE_META } from './taskMeta';
+import { useOpenTask } from './useOpenTask';
 import { useTaskActions } from './useTaskActions';
 
 interface TaskCardProps {
@@ -41,7 +42,7 @@ export const TaskCard = memo(function TaskCard({
   now,
   dragging,
 }: TaskCardProps) {
-  const openTaskForm = useUIStore((s) => s.openTaskForm);
+  const openTask = useOpenTask();
   const openMarks = useUIStore((s) => s.openMarks);
   const { toggleComplete, setStatus, remove } = useTaskActions();
   const isTeacher = useIsTeacher();
@@ -56,7 +57,7 @@ export const TaskCard = memo(function TaskCard({
     {
       label: assigned ? 'Open' : 'Edit',
       icon: <Pencil className="h-4 w-4" />,
-      onSelect: () => openTaskForm(task),
+      onSelect: () => openTask(task),
     },
     // Teachers don't do the task, and handed-in work stays done.
     ...STATUS_ORDER.filter((s) => s !== task.status && !isTeacher && !(assigned && done)).map(
@@ -113,7 +114,7 @@ export const TaskCard = memo(function TaskCard({
         <div className="min-w-0 flex-1">
           <button
             type="button"
-            onClick={() => openTaskForm(task)}
+            onClick={() => openTask(task)}
             onPointerDown={(e) => variant !== 'card' && e.stopPropagation()}
             className={cn(
               'block max-w-full text-left leading-snug font-medium hover:text-accent-text hover:underline',
@@ -191,7 +192,7 @@ export const TaskCard = memo(function TaskCard({
             <Button
               size="sm"
               variant="secondary"
-              onClick={() => openTaskForm(task)}
+              onClick={() => openTask(task)}
               aria-label={`Assign "${task.title}" to a class`}
             >
               Assign

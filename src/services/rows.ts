@@ -17,6 +17,7 @@ import type {
   Quadrant,
   Subtask,
   StudentWork,
+  SubmittedFile,
   SubjectColor,
   Task,
   TaskLink,
@@ -72,6 +73,7 @@ export interface TaskRow {
   grade_max: number;
   submission_text: string;
   submission_link: string;
+  submission_files: SubmittedFile[];
   submitted_at: string | null;
   grade: number | null;
   feedback: string;
@@ -86,6 +88,7 @@ export interface StudentWorkRow {
   avatar_color: string;
   submission_text: string;
   submission_link: string;
+  submission_files: SubmittedFile[];
   submitted_at: string | null;
   grade: number | null;
   feedback: string;
@@ -210,6 +213,7 @@ export const taskFromRow = (r: TaskRow): Task => ({
   gradeMax: r.grade_max,
   submissionText: r.submission_text,
   submissionLink: r.submission_link,
+  submissionFiles: r.submission_files ?? [],
   submittedAt: r.submitted_at,
   grade: r.grade,
   feedback: r.feedback,
@@ -224,6 +228,7 @@ export const studentWorkFromRow = (r: StudentWorkRow): StudentWork => ({
   avatarColor: asColor(r.avatar_color),
   text: r.submission_text,
   link: r.submission_link,
+  files: r.submission_files ?? [],
   submittedAt: r.submitted_at,
   grade: r.grade,
   feedback: r.feedback,

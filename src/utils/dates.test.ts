@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { completionStreak, dueGroupFor, groupTasksByDue, moveToDay, weeklyProgress } from './dates';
+import {
+  completionStreak,
+  dueGroupFor,
+  groupTasksByDue,
+  moveToDay,
+  timeToDue,
+  weeklyProgress,
+} from './dates';
 import { suggestStudyBlocks } from './studyPlan';
 import { buildMailto } from './mailto';
 import type { Task, TaskStatus } from '@/types';
@@ -9,6 +16,15 @@ const NOW = new Date(2026, 2, 11, 10, 0);
 const at = (dayOffset: number, hour = 12) =>
   new Date(2026, 2, 11 + dayOffset, hour, 0).toISOString();
 const t = (dueAt: string, status: TaskStatus = 'todo') => ({ dueAt, status });
+
+describe('timeToDue', () => {
+  it('says how long is left, or how late it is', () => {
+    expect(timeToDue(at(2, 10), NOW)).toBe('2 days');
+    expect(timeToDue(at(1, 23), NOW)).toBe('1 day 13 hours');
+    expect(timeToDue(at(0, 10), NOW)).toBe('less than a minute');
+    expect(timeToDue(at(0, 7), NOW)).toBe('Overdue by 3 hours');
+  });
+});
 
 describe('dueGroupFor', () => {
   it('classifies overdue tasks', () => {
@@ -91,6 +107,7 @@ describe('suggestStudyBlocks', () => {
     gradeMax: 100,
     submissionText: '',
     submissionLink: '',
+    submissionFiles: [],
     submittedAt: null,
     grade: null,
     feedback: '',

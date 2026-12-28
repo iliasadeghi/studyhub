@@ -17,6 +17,8 @@ interface ModalProps {
   bare?: boolean;
   /** Align near top instead of centered (command palette) */
   top?: boolean;
+  /** Full-height panel at the left edge */
+  side?: 'left';
 }
 
 const FOCUSABLE =
@@ -34,6 +36,7 @@ export function Modal({
   size = 'md',
   bare,
   top,
+  side,
 }: ModalProps) {
   const titleId = useId();
   const descId = useId();
@@ -88,8 +91,12 @@ export function Modal({
       {open && (
         <div
           className={cn(
-            'fixed inset-0 z-50 flex justify-center',
-            top ? 'items-start pt-[12vh]' : 'items-end sm:items-center',
+            'fixed inset-0 z-50 flex',
+            side
+              ? 'items-stretch'
+              : top
+                ? 'items-start justify-center pt-[12vh]'
+                : 'items-end justify-center sm:items-center',
           )}
         >
           <motion.div
@@ -108,13 +115,15 @@ export function Modal({
             aria-labelledby={titleId}
             aria-describedby={description ? descId : undefined}
             tabIndex={-1}
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={side ? { x: '-100%' } : { opacity: 0, y: 24, scale: 0.98 }}
+            animate={side ? { x: 0 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={side ? { x: '-100%' } : { opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
             className={cn(
-              'relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-pop focus:outline-none sm:mx-4 sm:rounded-xl',
-              widths[size],
+              'relative flex w-full flex-col overflow-hidden border-border bg-surface shadow-pop focus:outline-none',
+              side
+                ? 'max-w-[min(20rem,86vw)] border-r'
+                : cn('max-h-[92dvh] rounded-t-xl border sm:mx-4 sm:rounded-xl', widths[size]),
               top && 'mx-4 rounded-xl',
             )}
           >

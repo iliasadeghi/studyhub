@@ -15,6 +15,7 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import { useTaskStore } from '@/stores/taskStore';
 import { useEventStore } from '@/stores/eventStore';
 import { useUIStore } from '@/stores/uiStore';
+import { useOpenTask } from '@/features/tasks/useOpenTask';
 import { useNow } from '@/hooks/useNow';
 import { moveToDay } from '@/utils/dates';
 import { cn } from '@/utils/cn';
@@ -32,7 +33,7 @@ type Mode = 'month' | 'week';
 export default function CalendarPage() {
   const now = useNow();
   const weekStartsOn = useSettingsStore((s) => s.weekStartsOn);
-  const openTaskForm = useUIStore((s) => s.openTaskForm);
+  const openTask = useOpenTask();
   const pushToast = useUIStore((s) => s.pushToast);
   const [mode, setMode] = useState<Mode>('month');
   const [cursor, setCursor] = useState(now);
@@ -97,7 +98,7 @@ export default function CalendarPage() {
 
   const openItem = (item: CalendarItem) => {
     setSelected(item.date);
-    if (item.kind === 'task') openTaskForm(item.task);
+    if (item.kind === 'task') openTask(item.task);
   };
 
   const viewProps = {
