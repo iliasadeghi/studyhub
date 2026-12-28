@@ -41,7 +41,10 @@ export function CalendarChip({
   showTime?: boolean;
   onClick?: () => void;
 }) {
-  const draggable = item.kind === 'task' || (item.kind === 'event' && !isBookingEvent(item.id));
+  // Students can't move a teacher's due date.
+  const draggable =
+    (item.kind === 'task' && !item.task.assignmentId) ||
+    (item.kind === 'event' && !isBookingEvent(item.id));
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `${item.kind}:${item.id}`,
     disabled: !draggable,

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CheckSquare, CloudOff, Columns3, Grid2x2, List, Plus, SearchX } from 'lucide-react';
 import type { TaskView } from '@/types';
+import { useIsTeacher } from '@/stores/authStore';
 import { useTaskStore } from '@/stores/taskStore';
 import { useClassMap } from '@/stores/classStore';
 import { PAGE_SIZE } from '@/services/taskSearch';
@@ -53,7 +54,10 @@ export default function TasksPage() {
   const { result, error, busy, retry } = useTaskPage(view, query, page, weekStartsOn);
   const filtered = activeFilterCount(query) > 0;
   const openCount = tasks.filter((t) => t.status !== 'done').length;
-  const overdueCount = tasks.filter((t) => isOverdue(t, now)).length;
+  const isTeacher = useIsTeacher();
+  const urgentCount = tasks.filter((t) =>
+    isTeacher ? t.status === 'in_progress' : isOverdue(t, now),
+  ).length;
 
   const setView = (v: TaskView) => {
     const next = new URLSearchParams(params);
@@ -77,8 +81,11 @@ export default function TasksPage() {
         description={
           <>
             {pluralize(openCount, 'open task')}
-            {overdueCount > 0 && (
-              <span className="font-semibold text-danger-text"> · {overdueCount} overdue</span>
+            {urgentCount > 0 && (
+              <span className="font-semibold text-danger-text">
+                {' '}
+                · {urgentCount} {isTeacher ? 'to mark' : 'overdue'}
+              </span>
             )}
           </>
         }
@@ -117,7 +124,11 @@ export default function TasksPage() {
           <EmptyState
             icon={<CheckSquare className="h-8 w-8" />}
             title="Your task list is empty"
-            description="Add your first assignment, test, or project and StudyHub will help you figure out what to do first."
+            description={
+              isTeacher
+                ? 'Assign homework, a test, or a project to a class. Students hand in their work and you give the marks.'
+                : 'Add your first assignment, test, or project and StudyHub will help you figure out what to do first.'
+            }
             action={
               <Button leftIcon={<Plus className="h-4 w-4" />} onClick={() => openTaskForm()}>
                 Add your first task

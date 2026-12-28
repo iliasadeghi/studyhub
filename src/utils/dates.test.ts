@@ -86,6 +86,17 @@ describe('suggestStudyBlocks', () => {
     createdAt: NOW.toISOString(),
     completedAt: null,
     quadrantOverride: null,
+    assignmentId: null,
+    gradeMin: 0,
+    gradeMax: 100,
+    submissionText: '',
+    submissionLink: '',
+    submittedAt: null,
+    grade: null,
+    feedback: '',
+    assignedCount: 0,
+    submittedCount: 0,
+    gradedCount: 0,
   };
   it('splits into blocks before the due date', () => {
     const blocks = suggestStudyBlocks(base, NOW);

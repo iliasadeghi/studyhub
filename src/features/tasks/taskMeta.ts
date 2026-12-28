@@ -7,7 +7,7 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react';
-import type { Importance, PriorityLevel, Quadrant, TaskStatus, TaskType } from '@/types';
+import type { Importance, PriorityLevel, Quadrant, Task, TaskStatus, TaskType } from '@/types';
 
 export const TASK_TYPES: { id: TaskType; label: string; icon: LucideIcon }[] = [
   { id: 'homework', label: 'Homework', icon: FileText },
@@ -38,7 +38,23 @@ export const STATUS_META: Record<
   done: { label: 'Done', tone: 'success' },
 };
 
+/** A teacher's task moves by itself as students hand in work and get marks. */
+const TEACHER_STATUS: Record<TaskStatus, string> = {
+  todo: 'Waiting',
+  in_progress: 'To mark',
+  done: 'All marked',
+};
+export const statusLabel = (s: TaskStatus, isTeacher: boolean) =>
+  isTeacher ? TEACHER_STATUS[s] : STATUS_META[s].label;
+
 export const STATUS_ORDER: TaskStatus[] = ['todo', 'in_progress', 'done'];
+
+/** The teacher's tasks are ticked off by handing in work. */
+export function checkboxLabel(task: Task): string {
+  const done = task.status === 'done';
+  if (task.assignmentId) return done ? `"${task.title}" is done` : `Hand in "${task.title}"`;
+  return done ? `Mark "${task.title}" as not done` : `Complete "${task.title}"`;
+}
 
 export const PRIORITY_META: Record<
   PriorityLevel,

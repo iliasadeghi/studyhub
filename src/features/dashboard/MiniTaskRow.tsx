@@ -4,7 +4,9 @@ import { cn } from '@/utils/cn';
 import { subjectVars } from '@/utils/colors';
 import { isOverdue } from '@/utils/dates';
 import { TaskCheckbox } from '@/components/ui/TaskCheckbox';
+import { checkboxLabel } from '@/features/tasks/taskMeta';
 import { useTaskActions } from '@/features/tasks/useTaskActions';
+import { useIsTeacher } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
 
 export function MiniTaskRow({
@@ -21,16 +23,19 @@ export function MiniTaskRow({
   const { toggleComplete } = useTaskActions();
   const openTaskForm = useUIStore((s) => s.openTaskForm);
   const done = task.status === 'done';
-  const overdue = isOverdue(task, now);
+  const isTeacher = useIsTeacher();
+  const overdue = !isTeacher && isOverdue(task, now);
   return (
     <li className="flex items-center gap-3 rounded-md px-1 py-1.5">
-      <TaskCheckbox
-        size="sm"
-        checked={done}
-        onChange={(o) => toggleComplete(task, o)}
-        label={done ? `Mark "${task.title}" as not done` : `Complete "${task.title}"`}
-        color={cls ? subjectVars(cls.color).solid : undefined}
-      />
+      {!isTeacher && (
+        <TaskCheckbox
+          size="sm"
+          checked={done}
+          onChange={(o) => toggleComplete(task, o)}
+          label={checkboxLabel(task)}
+          color={cls ? subjectVars(cls.color).solid : undefined}
+        />
+      )}
       {cls && (
         <span
           aria-hidden
@@ -43,7 +48,7 @@ export function MiniTaskRow({
         onClick={() => openTaskForm(task)}
         className={cn(
           'min-w-0 flex-1 truncate text-left text-sm font-medium hover:text-accent-text',
-          done && 'text-muted line-through',
+          done && !isTeacher && 'text-muted line-through',
         )}
       >
         {task.title}

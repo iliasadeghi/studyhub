@@ -11,6 +11,7 @@ import { useNoteStore } from './noteStore';
 /** Mirror what the database does when you leave or delete a class: tasks and events stay, unlinked; class notes go. */
 function detach(classId: string) {
   useTaskStore.getState().detachClass(classId);
+  void useTaskStore.getState().reload();
   useEventStore.getState().detachClass(classId);
   useNoteStore.setState((s) => ({
     notes: s.notes.filter((n) => !(n.classId === classId && n.visibility === 'class')),
@@ -122,7 +123,9 @@ export const useClassStore = create<ClassState>()((set, get) => ({
           rosters: { ...s.rosters, [classId]: restore(roster(s), prev) },
         })),
       'remove the student',
-    );
+    ).then((ok) => {
+      if (ok) void useTaskStore.getState().reload();
+    });
   },
   addToRoster: (classId, student) =>
     set((s) => {

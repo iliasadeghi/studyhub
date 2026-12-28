@@ -24,6 +24,8 @@ interface TaskFormState {
 interface UIState {
   toasts: Toast[];
   taskForm: TaskFormState;
+  /** Teachers: the task whose marks are open (kept while the dialog closes) */
+  marks: { open: boolean; taskId: string | null };
   commandOpen: boolean;
   shortcutsOpen: boolean;
   sidebarExpanded: boolean;
@@ -36,6 +38,8 @@ interface UIState {
   dismissToast: (id: string) => void;
   openTaskForm: (task?: Task | null, defaults?: Partial<Task>) => void;
   closeTaskForm: () => void;
+  openMarks: (taskId: string) => void;
+  closeMarks: () => void;
   setCommandOpen: (open: boolean) => void;
   setShortcutsOpen: (open: boolean) => void;
   toggleSidebar: () => void;
@@ -44,6 +48,7 @@ interface UIState {
 export const useUIStore = create<UIState>()((set) => ({
   toasts: [],
   taskForm: { open: false, task: null, defaults: {} },
+  marks: { open: false, taskId: null },
   commandOpen: false,
   shortcutsOpen: false,
   sidebarExpanded: false,
@@ -66,6 +71,8 @@ export const useUIStore = create<UIState>()((set) => ({
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
   openTaskForm: (task = null, defaults = {}) => set({ taskForm: { open: true, task, defaults } }),
   closeTaskForm: () => set((s) => ({ taskForm: { ...s.taskForm, open: false } })),
+  openMarks: (taskId) => set({ marks: { open: true, taskId } }),
+  closeMarks: () => set((s) => ({ marks: { ...s.marks, open: false } })),
   setCommandOpen: (commandOpen) => set({ commandOpen }),
   setShortcutsOpen: (shortcutsOpen) => set({ shortcutsOpen }),
   toggleSidebar: () => set((s) => ({ sidebarExpanded: !s.sidebarExpanded })),

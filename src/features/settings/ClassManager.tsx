@@ -25,8 +25,8 @@ export function ClassManager() {
 
   const remove = (c: ClassItem) => {
     const msg = teacher
-      ? `Delete "${c.name}" for everyone? Students lose access to its class notes.`
-      : `Leave "${c.name}"? Your tasks and private notes for it stay with you.`;
+      ? `Delete "${c.name}" for everyone? Students lose its class notes and the tasks they haven't handed in.`
+      : `Leave "${c.name}"? Your own tasks, the work you handed in and your private notes stay with you. Other tasks from this class go away.`;
     if (!window.confirm(msg)) return;
     if (teacher) deleteClass(c.id);
     else leaveClass(c.id, me.id);

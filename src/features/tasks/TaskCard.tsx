@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlarmClock,
+  Award,
   Clock,
   Link2,
   ListChecks,
@@ -15,12 +16,14 @@ import { cn } from '@/utils/cn';
 import { formatDue, isOverdue } from '@/utils/dates';
 import { formatMinutes } from '@/utils/format';
 import { subjectVars } from '@/utils/colors';
-import { SubjectTag } from '@/components/ui/Badge';
+import { Badge, SubjectTag } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 import { TaskCheckbox } from '@/components/ui/TaskCheckbox';
 import { Menu, type MenuItem } from '@/components/ui/Menu';
+import { useIsTeacher } from '@/stores/authStore';
 import { useUIStore } from '@/stores/uiStore';
 import { PriorityBadge } from './PriorityBadge';
-import { STATUS_META, STATUS_ORDER, TYPE_META } from './taskMeta';
+import { checkboxLabel, STATUS_META, STATUS_ORDER, TYPE_META } from './taskMeta';
 import { useTaskActions } from './useTaskActions';
 
 interface TaskCardProps {
@@ -39,26 +42,41 @@ export const TaskCard = memo(function TaskCard({
   dragging,
 }: TaskCardProps) {
   const openTaskForm = useUIStore((s) => s.openTaskForm);
+  const openMarks = useUIStore((s) => s.openMarks);
   const { toggleComplete, setStatus, remove } = useTaskActions();
+  const isTeacher = useIsTeacher();
+  const assigned = !!task.assignmentId;
   const done = task.status === 'done';
-  const overdue = isOverdue(task, now);
+  // A passed due date is the students' problem, not the teacher's.
+  const overdue = !isTeacher && isOverdue(task, now);
   const TypeIcon = TYPE_META[task.type].icon;
   const subDone = task.subtasks.filter((s) => s.done).length;
   const color = classItem ? subjectVars(classItem.color).solid : undefined;
 
   const menuItems: MenuItem[] = [
-    { label: 'Edit', icon: <Pencil className="h-4 w-4" />, onSelect: () => openTaskForm(task) },
-    ...STATUS_ORDER.filter((s) => s !== task.status).map((s) => ({
-      label: `Move to ${STATUS_META[s].label}`,
-      icon: <ArrowRight className="h-4 w-4" />,
-      onSelect: () => setStatus(task, s),
-    })),
     {
-      label: 'Delete',
-      icon: <Trash2 className="h-4 w-4" />,
-      onSelect: () => remove(task),
-      danger: true,
+      label: assigned ? 'Open' : 'Edit',
+      icon: <Pencil className="h-4 w-4" />,
+      onSelect: () => openTaskForm(task),
     },
+    // Teachers don't do the task, and handed-in work stays done.
+    ...STATUS_ORDER.filter((s) => s !== task.status && !isTeacher && !(assigned && done)).map(
+      (s) => ({
+        label: assigned && s === 'done' ? 'Hand in' : `Move to ${STATUS_META[s].label}`,
+        icon: <ArrowRight className="h-4 w-4" />,
+        onSelect: () => setStatus(task, s),
+      }),
+    ),
+    ...(assigned
+      ? []
+      : [
+          {
+            label: 'Delete',
+            icon: <Trash2 className="h-4 w-4" />,
+            onSelect: () => remove(task),
+            danger: true,
+          },
+        ]),
   ];
 
   return (
@@ -68,6 +86,8 @@ export const TaskCard = memo(function TaskCard({
       className={cn(
         'group relative flex gap-3 rounded-md border bg-surface transition-[box-shadow,border-color] duration-150',
         variant === 'row' ? 'items-start px-3 py-3 sm:px-4' : 'flex-col p-3',
+        // The marks button needs its own line on a phone.
+        variant === 'row' && isTeacher && 'max-sm:flex-col max-sm:items-stretch',
         overdue ? 'border-danger/40' : 'border-border hover:border-border-strong',
         dragging ? 'shadow-pop ring-2 ring-accent' : 'shadow-soft hover:shadow-card',
       )}
@@ -88,14 +108,16 @@ export const TaskCard = memo(function TaskCard({
           variant === 'card' ? 'items-start' : 'min-w-0 flex-1 items-start',
         )}
       >
-        <div className="pt-0.5">
-          <TaskCheckbox
-            checked={done}
-            onChange={(origin) => toggleComplete(task, origin)}
-            label={done ? `Mark "${task.title}" as not done` : `Complete "${task.title}"`}
-            color={color}
-          />
-        </div>
+        {!isTeacher && (
+          <div className="pt-0.5">
+            <TaskCheckbox
+              checked={done}
+              onChange={(origin) => toggleComplete(task, origin)}
+              label={checkboxLabel(task)}
+              color={color}
+            />
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           <button
             type="button"
@@ -103,7 +125,7 @@ export const TaskCard = memo(function TaskCard({
             onPointerDown={(e) => variant === 'row' && e.stopPropagation()}
             className={cn(
               'block max-w-full text-left text-sm leading-snug font-semibold hover:text-accent-text',
-              done && 'text-muted line-through decoration-2',
+              done && !isTeacher && 'text-muted line-through decoration-2',
             )}
           >
             {task.title}
@@ -129,6 +151,12 @@ export const TaskCard = memo(function TaskCard({
               {formatDue(task.dueAt, now)}
             </span>
             <span className="hidden sm:inline">~{formatMinutes(task.estimatedMinutes)}</span>
+            {isTeacher && task.classId && (
+              <span>
+                {task.submittedCount} of {task.assignedCount} handed in · {task.gradedCount} marked
+              </span>
+            )}
+            {isTeacher && !task.classId && <span>Not assigned to a class yet</span>}
             {task.subtasks.length > 0 && (
               <span
                 className="inline-flex items-center gap-1"
@@ -153,11 +181,39 @@ export const TaskCard = memo(function TaskCard({
       <div
         className={cn(
           'flex shrink-0 items-center gap-1',
-          variant === 'card' && 'justify-between pl-[34px]',
+          variant === 'card' && 'justify-between',
+          variant === 'card' && !isTeacher && 'pl-[34px]',
         )}
         onPointerDown={(e) => e.stopPropagation()}
       >
         <PriorityBadge task={task} now={now} />
+        {isTeacher &&
+          (task.classId ? (
+            <Button
+              size="sm"
+              variant={task.status === 'in_progress' ? 'primary' : 'secondary'}
+              leftIcon={<Award className="h-4 w-4" />}
+              onClick={() => openMarks(task.id)}
+              aria-label={`Give marks for "${task.title}"`}
+            >
+              Marks
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => openTaskForm(task)}
+              aria-label={`Assign "${task.title}" to a class`}
+            >
+              Assign
+            </Button>
+          ))}
+        {assigned && task.grade !== null && (
+          <Badge tone="success" aria-label={`Mark: ${task.grade} out of ${task.gradeMax}`}>
+            {task.grade}/{task.gradeMax}
+          </Badge>
+        )}
+        {assigned && task.grade === null && done && <Badge tone="info">Handed in</Badge>}
         <div className="ml-auto">
           <Menu
             items={menuItems}

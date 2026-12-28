@@ -77,8 +77,8 @@ export default function ClassDetailPage() {
 
   const remove = () => {
     const msg = isTeacher
-      ? `Delete "${cls.name}" for everyone? Students lose access to its class notes.`
-      : `Leave "${cls.name}"? Your tasks and private notes for it stay with you.`;
+      ? `Delete "${cls.name}" for everyone? Students lose its class notes and the tasks they haven't handed in.`
+      : `Leave "${cls.name}"? Your own tasks, the work you handed in and your private notes stay with you. Other tasks from this class go away.`;
     if (!window.confirm(msg)) return;
     if (isTeacher) useClassStore.getState().deleteClass(cls.id);
     else useClassStore.getState().leaveClass(cls.id, me.id);

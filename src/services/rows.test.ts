@@ -27,6 +27,17 @@ const taskRow: TaskRow = {
   quadrant_override: null,
   completed_at: null,
   created_at: '2026-11-20T10:00:00.000Z',
+  assignment_id: 'a1',
+  grade_min: 1,
+  grade_max: 6,
+  submission_text: 'My work',
+  submission_link: '',
+  submitted_at: '2026-11-24T10:00:00.000Z',
+  grade: 5.5,
+  feedback: 'Good',
+  assigned_count: 0,
+  submitted_count: 0,
+  graded_count: 0,
 };
 
 describe('task mapping', () => {
@@ -52,6 +63,13 @@ describe('task mapping', () => {
       importance: 'high',
     });
     expect(row).not.toHaveProperty('owner_id'); // owner is set by the database from the session
+  });
+
+  it('never sends handed-in work or marks with an edit', () => {
+    const row = taskToRow(taskFromRow(taskRow));
+    expect(row).toMatchObject({ grade_min: 1, grade_max: 6 });
+    for (const key of ['assignment_id', 'submission_text', 'submitted_at', 'grade', 'feedback'])
+      expect(row).not.toHaveProperty(key);
   });
 
   it('only includes changed fields in a partial patch', () => {

@@ -143,7 +143,7 @@ export function Modal({
               {children}
             </div>
             {footer && (
-              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface px-5 py-3 pb-safe">
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 {footer}
               </div>
             )}
