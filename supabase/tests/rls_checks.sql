@@ -301,6 +301,210 @@ do $$ begin
   end;
 end $$;
 
+-- ---------- Assignments: hand out, hand in, mark (RLS Biology has students one and two) ----------
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
+do $$
+declare t public.tasks;
+begin
+  -- Marks go from 1 to 6 here; a teacher can't create it already finished or marked.
+  insert into public.tasks (id, title, due_at, class_id, grade_min, grade_max, status, grade, subtasks)
+    values ('00000000-0000-4000-8000-0000000000d2', 'Cell essay', now() + interval '2 days',
+            '00000000-0000-4000-8000-0000000000c1', 1, 6, 'done', 6, '[{"id": "s1", "title": "Read", "done": true}]');
+  insert into public.tasks (id, title, due_at, class_id)
+    values ('00000000-0000-4000-8000-0000000000d3', 'Old quiz', now() - interval '2 days', '00000000-0000-4000-8000-0000000000c1');
+  select * into t from public.tasks where id = '00000000-0000-4000-8000-0000000000d2';
+  if t.status <> 'todo' or t.grade is not null or t.assigned_count <> 2 then
+    raise exception 'FAIL: a new assignment should go to both students, unfinished: %', t;
+  end if;
+  if (select count(*) from public.tasks) <> 2 then raise exception 'FAIL: the teacher sees students'' copies as tasks'; end if;
+  update public.tasks set status = 'done' where id = t.id;
+  if (select status from public.tasks where id = t.id) <> 'todo' then raise exception 'FAIL: a teacher marked an assignment as done'; end if;
+  begin
+    insert into public.tasks (title, due_at, grade_min, grade_max) values ('Bad range', now(), 10, 5);
+    raise exception 'FAIL: saved a range that ends before it starts';
+  exception when check_violation then null;
+  end;
+end $$;
+
+-- Student two: a copy to work on, but not to change, finish without work, delete or mark.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a3","role":"authenticated"}', true);
+do $$
+declare t public.tasks;
+begin
+  select * into t from public.tasks where assignment_id = '00000000-0000-4000-8000-0000000000d2';
+  if t.title is distinct from 'Cell essay' or t.subtasks -> 0 -> 'done' <> 'false' then
+    raise exception 'FAIL: the student did not get a fresh copy: %', t;
+  end if;
+  update public.tasks set title = 'Easier essay', due_at = now() + interval '1 year', grade = 6, submitted_at = now(),
+    grade_max = 1000, assignment_id = null, status = 'in_progress', subtasks = '[{"id": "s1", "title": "Read", "done": true}]'
+  where id = t.id;
+  if (select (title, due_at, grade_max, assignment_id) is distinct from (t.title, t.due_at, t.grade_max, t.assignment_id)
+        or grade is not null or submitted_at is not null or status <> 'in_progress'
+      from public.tasks where id = t.id) then
+    raise exception 'FAIL: a student changed the assignment or marked themselves';
+  end if;
+  begin
+    update public.tasks set status = 'done' where id = t.id;
+    raise exception 'FAIL: a student finished an assignment without handing anything in';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  delete from public.tasks where id = t.id;
+  if not exists (select 1 from public.tasks where id = t.id) then raise exception 'FAIL: a student deleted an assignment'; end if;
+  begin
+    perform public.submit_task(t.id, '  ', '');
+    raise exception 'FAIL: handed in nothing';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  begin
+    perform public.submit_task(t.id, '', 'javascript:alert(1)');
+    raise exception 'FAIL: handed in a script link';
+  exception when check_violation then null;
+  end;
+  begin
+    perform public.save_marks('00000000-0000-4000-8000-0000000000d2', jsonb_build_array(jsonb_build_object('student_id', auth.uid(), 'grade', 6)));
+    raise exception 'FAIL: a student gave themselves a mark';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.assignment_work('00000000-0000-4000-8000-0000000000d2');
+    raise exception 'FAIL: a student read the whole class''s work';
+  exception when insufficient_privilege then null;
+  end;
+  -- A made-up copy of the assignment is just an ordinary task.
+  begin
+    insert into public.tasks (title, due_at, assignment_id, grade, submitted_at)
+      values ('Forged', now(), '00000000-0000-4000-8000-0000000000d2', 6, now());
+  exception when unique_violation then null;
+  end;
+  if exists (select 1 from public.tasks where title = 'Forged' and (assignment_id is not null or grade is not null)) then
+    raise exception 'FAIL: a student forged a marked copy';
+  end if;
+  delete from public.tasks where title = 'Forged';
+
+  perform public.submit_task(t.id, 'First try', '');
+  t := public.submit_task(t.id, 'My essay', 'https://example.test/essay');
+  if t.status <> 'done' or t.submitted_at is null or t.submission_text <> 'My essay' then raise exception 'FAIL: handing in: %', t; end if;
+  update public.tasks set status = 'todo' where id = t.id;
+  if (select status from public.tasks where id = t.id) <> 'done' then raise exception 'FAIL: handed-in work went back to to-do'; end if;
+end $$;
+
+-- Student one can't see or hand in student two's copy.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a2","role":"authenticated"}', true);
+do $$ begin
+  if exists (select 1 from public.tasks where submission_text <> '') then raise exception 'FAIL: a student can read a classmate''s work'; end if;
+end $$;
+
+-- Teacher: sees the work, marks inside the range only, and the assignment finishes when all have marks.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
+do $$
+declare
+  aid uuid := '00000000-0000-4000-8000-0000000000d2';
+  one uuid := '00000000-0000-4000-8000-0000000000a2';
+  two uuid := '00000000-0000-4000-8000-0000000000a3';
+  t public.tasks;
+begin
+  select * into t from public.tasks where id = aid;
+  if t.status <> 'in_progress' or t.submitted_count <> 1 then raise exception 'FAIL: work waiting for a mark: %', t; end if;
+  if (select count(*) from public.assignment_work(aid)) <> 2
+     or (select submission_text from public.assignment_work(aid) where student_id = two) <> 'My essay' then
+    raise exception 'FAIL: the teacher should see both students and the work';
+  end if;
+  begin
+    perform public.save_marks(aid, jsonb_build_array(jsonb_build_object('student_id', two, 'grade', 5),
+                                                     jsonb_build_object('student_id', one, 'grade', 7)));
+    raise exception 'FAIL: a mark outside the range was saved';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  if exists (select 1 from public.assignment_work(aid) where grade is not null) then
+    raise exception 'FAIL: a refused save kept some marks';
+  end if;
+  t := public.save_marks(aid, jsonb_build_array(jsonb_build_object('student_id', two, 'grade', 5.5, 'feedback', 'Good')));
+  if t.status <> 'todo' or t.graded_count <> 1 then raise exception 'FAIL: one of two marked: %', t; end if;
+  -- Student one did it on paper: a mark without handed-in work also finishes it.
+  t := public.save_marks(aid, jsonb_build_array(jsonb_build_object('student_id', one, 'grade', 1)));
+  if t.status <> 'done' or t.completed_at is null then raise exception 'FAIL: everyone marked: %', t; end if;
+  begin
+    update public.tasks set grade_max = 5 where id = aid;
+    raise exception 'FAIL: the range shrank below an existing mark';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  update public.tasks set title = 'Cell essay 2', grade_max = 10,
+    subtasks = '[{"id": "s1", "title": "Read all"}, {"id": "s2", "title": "Write"}]' where id = aid;
+  insert into public.classes (id, teacher_id, name, join_code)
+    values ('00000000-0000-4000-8000-0000000000c3', auth.uid(), 'RLS Physics', 'RLS003');
+  begin
+    update public.tasks set class_id = '00000000-0000-4000-8000-0000000000c3' where id = aid;
+    raise exception 'FAIL: a marked assignment moved to another class';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+end $$;
+
+-- Student two: sees the mark and the edit, keeps ticked steps, can't change marked work.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a3","role":"authenticated"}', true);
+do $$
+declare t public.tasks;
+begin
+  select * into t from public.tasks where assignment_id = '00000000-0000-4000-8000-0000000000d2';
+  if t.grade <> 5.5 or t.feedback <> 'Good' or t.title <> 'Cell essay 2' or t.grade_max <> 10
+     or t.subtasks #>> '{0,done}' <> 'true' or t.subtasks #>> '{1,title}' <> 'Write' then
+    raise exception 'FAIL: the student''s copy is out of date: %', t;
+  end if;
+  begin
+    perform public.submit_task(t.id, 'Better essay', '');
+    raise exception 'FAIL: marked work was changed';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  -- Leaving keeps marked work and drops the rest; coming back restores the link.
+  delete from public.class_members where class_id = '00000000-0000-4000-8000-0000000000c1' and student_id = auth.uid();
+  if (select count(*) from public.tasks where assignment_id is not null) <> 1
+     or (select class_id from public.tasks where id = t.id) is not null then
+    raise exception 'FAIL: leaving a class should keep only marked work';
+  end if;
+  perform public.join_class('RLS001');
+  if (select class_id from public.tasks where id = t.id) is null
+     or exists (select 1 from public.tasks where assignment_id = '00000000-0000-4000-8000-0000000000d3') then
+    raise exception 'FAIL: joining should bring back your work, but not tasks that were already due';
+  end if;
+end $$;
+
+-- Teacher deletes the assignment: the copies go with it.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
+do $$ begin
+  if (select assigned_count from public.tasks where id = '00000000-0000-4000-8000-0000000000d3') <> 1 then
+    raise exception 'FAIL: the count did not follow the student who left';
+  end if;
+  delete from public.tasks where id = '00000000-0000-4000-8000-0000000000d2';
+  delete from public.classes where id = '00000000-0000-4000-8000-0000000000c3';
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a3","role":"authenticated"}', true);
+do $$ begin
+  if exists (select 1 from public.tasks where assignment_id is not null) then raise exception 'FAIL: a deleted assignment left copies behind'; end if;
+end $$;
+
+-- Another teacher can't mark; a reassigned class takes its assignments along (as the admin).
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a5","role":"authenticated"}', true);
+do $$ begin
+  perform public.assignment_work('00000000-0000-4000-8000-0000000000d3');
+  raise exception 'FAIL: another teacher opened the class''s work';
+exception when insufficient_privilege then null;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a4","role":"authenticated"}', true);
+select public.admin_reassign_class('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-0000000000a5');
+reset role;
+do $$ begin
+  if (select owner_id from public.tasks where id = '00000000-0000-4000-8000-0000000000d3') <> '00000000-0000-4000-8000-0000000000a5' then
+    raise exception 'FAIL: a reassigned class left its assignments with the old teacher';
+  end if;
+end $$;
+set local role authenticated;
+select public.admin_reassign_class('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-0000000000a1');
+
 -- ---------- Admin ----------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a4","role":"authenticated"}', true);
 

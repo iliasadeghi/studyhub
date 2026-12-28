@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BellRing, X } from 'lucide-react';
+import { useIsTeacher } from '@/stores/authStore';
 import { useTaskStore } from '@/stores/taskStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useNow } from '@/hooks/useNow';
@@ -24,9 +25,11 @@ export function ReminderBanner() {
   const tasks = useTaskStore((s) => s.tasks);
   const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
   const now = useNow();
+  const isTeacher = useIsTeacher();
   const [dismissedKey, setDismissedKey] = useState(() => readSession(DISMISS_KEY));
 
   const dueSoon = useMemo(() => {
+    if (isTeacher) return []; // due for the students
     const limit = now.getTime() + 24 * 3600_000;
     return tasks
       .filter((t) => {
@@ -34,7 +37,7 @@ export function ReminderBanner() {
         return t.status !== 'done' && due >= now.getTime() && due <= limit;
       })
       .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
-  }, [tasks, now]);
+  }, [tasks, now, isTeacher]);
 
   const signature = dueSoon.map((t) => t.id).join(',');
 

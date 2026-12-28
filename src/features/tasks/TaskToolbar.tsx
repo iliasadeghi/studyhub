@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Filter, Search, X } from 'lucide-react';
+import { useIsTeacher } from '@/stores/authStore';
 import { useClassStore } from '@/stores/classStore';
 import { cn } from '@/utils/cn';
 import { Input, Select } from '@/components/ui/Field';
@@ -13,7 +14,7 @@ import {
   type SortKey,
   type TaskFilters,
 } from './filters';
-import { PRIORITY_META, STATUS_META, STATUS_ORDER, TASK_TYPES } from './taskMeta';
+import { PRIORITY_META, STATUS_ORDER, statusLabel, TASK_TYPES } from './taskMeta';
 
 const PRIORITIES = Object.keys(PRIORITY_META) as PriorityLevel[];
 
@@ -25,6 +26,7 @@ interface Props {
 
 export function TaskToolbar({ filters, onChange, hideStatus }: Props) {
   const classes = useClassStore((s) => s.classes);
+  const isTeacher = useIsTeacher();
   const [showFilters, setShowFilters] = useState(false);
   const count = activeFilterCount(filters);
   const set = <K extends keyof TaskFilters>(k: K, v: TaskFilters[K]) =>
@@ -72,7 +74,7 @@ export function TaskToolbar({ filters, onChange, hideStatus }: Props) {
           className="lg:w-48"
           options={[
             ...classes.map((c) => ({ value: c.id, label: c.name })),
-            { value: PERSONAL, label: 'Personal' },
+            { value: PERSONAL, label: isTeacher ? 'Not assigned' : 'Personal' },
           ]}
           value={filters.classIds}
           onChange={(v) => set('classIds', v)}
@@ -90,7 +92,7 @@ export function TaskToolbar({ filters, onChange, hideStatus }: Props) {
             label="Filter by status"
             allLabel="Any status"
             className="lg:w-40"
-            options={STATUS_ORDER.map((s) => ({ value: s, label: STATUS_META[s].label }))}
+            options={STATUS_ORDER.map((s) => ({ value: s, label: statusLabel(s, isTeacher) }))}
             value={filters.statuses}
             onChange={(v) => set('statuses', v)}
           />

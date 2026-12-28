@@ -80,7 +80,10 @@ export function Sidebar() {
         ? `Grade ${profile.grade}`
         : 'Student';
   const unread = useUnreadCount();
-  const overdue = useTaskStore((s) => s.tasks.filter((t) => isOverdue(t)).length);
+  const teacher = profile.role === 'teacher';
+  const urgent = useTaskStore(
+    (s) => s.tasks.filter((t) => (teacher ? t.status === 'in_progress' : isOverdue(t))).length,
+  );
   const compact = !isDesktop && !expanded;
 
   return (
@@ -138,8 +141,8 @@ export function Sidebar() {
               item={item}
               label={navLabel(item, profile.role)}
               compact={compact}
-              badge={item.to === '/tasks' ? overdue : item.to === '/messages' ? unread : 0}
-              badgeLabel={item.to === '/messages' ? 'unread' : 'overdue'}
+              badge={item.to === '/tasks' ? urgent : item.to === '/messages' ? unread : 0}
+              badgeLabel={item.to === '/messages' ? 'unread' : teacher ? 'to mark' : 'overdue'}
               badgeTone={item.to === '/messages' ? 'accent' : 'danger'}
             />
           ))}

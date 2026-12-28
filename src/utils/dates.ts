@@ -31,6 +31,10 @@ export function isOverdue(task: Pick<Task, 'dueAt' | 'status'>, now: Date = new 
   return task.status !== 'done' && isBefore(new Date(task.dueAt), now);
 }
 
+/** Handed in after the due date. */
+export const isLate = (submittedAt: string | null, dueAt: string) =>
+  submittedAt !== null && new Date(submittedAt) > new Date(dueAt);
+
 /** Last moment of today, tomorrow and "this week", in local time. */
 export function dueGroupEnds(now: Date, weekStartsOn: 0 | 1 = 1) {
   const weekEnd = endOfWeek(now, { weekStartsOn });

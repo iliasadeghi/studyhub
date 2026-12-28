@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link2, Plus, X } from 'lucide-react';
 import type { Subtask, TaskLink } from '@/types';
 import { uid } from '@/utils/id';
+import { normalizeUrl } from '@/utils/url';
 import { Input } from '@/components/ui/Field';
 import { IconButton } from '@/components/ui/Button';
 
@@ -75,12 +76,6 @@ export function SubtaskEditor({
       </div>
     </fieldset>
   );
-}
-
-function normalizeUrl(url: string): string {
-  const trimmed = url.trim();
-  if (!trimmed) return '';
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
 export function LinkEditor({

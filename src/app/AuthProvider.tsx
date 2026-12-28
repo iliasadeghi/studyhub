@@ -8,6 +8,7 @@ import { profileFromRow, type ProfileRow } from '@/services/rows';
 import { clearUserData, loadUserData } from '@/services/userData';
 import { subscribeToMessages } from '@/services/messages';
 import { subscribeToRoster } from '@/services/roster';
+import { useTaskStore } from '@/stores/taskStore';
 import { accessFor } from '@/features/admin/adminUtils';
 
 /** Watch your own profile row so approval, suspension or a role change applies right away. */
@@ -31,6 +32,15 @@ function subscribeToOwnProfile(uid: string, onAccessChange: () => void): () => v
   return () => {
     void supabase.removeChannel(channel);
   };
+}
+
+/** Pick up new assignments, handed-in work and marks when you come back to the app. */
+function reloadTasksOnReturn(): () => void {
+  const onChange = () => {
+    if (document.visibilityState === 'visible') void useTaskStore.getState().reload();
+  };
+  document.addEventListener('visibilitychange', onChange);
+  return () => document.removeEventListener('visibilitychange', onChange);
 }
 
 /**
@@ -88,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           subscribeToOwnProfile(uid, () => void handle(lastSession, true)),
         ];
         if (canUseApp && !isAdmin) {
-          stops.push(subscribeToMessages(uid));
+          stops.push(subscribeToMessages(uid), reloadTasksOnReturn());
           if (profile.role === 'teacher') stops.push(subscribeToRoster(uid));
         }
         stopLive = () => stops.forEach((stop) => stop());

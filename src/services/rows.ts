@@ -16,6 +16,7 @@ import type {
   Profile,
   Quadrant,
   Subtask,
+  StudentWork,
   SubjectColor,
   Task,
   TaskLink,
@@ -66,6 +67,28 @@ export interface TaskRow {
   quadrant_override: Quadrant | null;
   completed_at: string | null;
   created_at: string;
+  assignment_id: string | null;
+  grade_min: number;
+  grade_max: number;
+  submission_text: string;
+  submission_link: string;
+  submitted_at: string | null;
+  grade: number | null;
+  feedback: string;
+  assigned_count: number;
+  submitted_count: number;
+  graded_count: number;
+}
+
+export interface StudentWorkRow {
+  student_id: string;
+  name: string;
+  avatar_color: string;
+  submission_text: string;
+  submission_link: string;
+  submitted_at: string | null;
+  grade: number | null;
+  feedback: string;
 }
 
 export interface NoteRow {
@@ -182,8 +205,31 @@ export const taskFromRow = (r: TaskRow): Task => ({
   createdAt: r.created_at,
   completedAt: r.completed_at,
   quadrantOverride: r.quadrant_override,
+  assignmentId: r.assignment_id,
+  gradeMin: r.grade_min,
+  gradeMax: r.grade_max,
+  submissionText: r.submission_text,
+  submissionLink: r.submission_link,
+  submittedAt: r.submitted_at,
+  grade: r.grade,
+  feedback: r.feedback,
+  assignedCount: r.assigned_count,
+  submittedCount: r.submitted_count,
+  gradedCount: r.graded_count,
 });
 
+export const studentWorkFromRow = (r: StudentWorkRow): StudentWork => ({
+  studentId: r.student_id,
+  name: r.name,
+  avatarColor: asColor(r.avatar_color),
+  text: r.submission_text,
+  link: r.submission_link,
+  submittedAt: r.submitted_at,
+  grade: r.grade,
+  feedback: r.feedback,
+});
+
+/** Only what the app may write; handed-in work, marks and counts are set by the database. */
 export function taskToRow(t: Partial<Task>) {
   const row: Partial<TaskRow> = {};
   if (t.id !== undefined) row.id = t.id;
@@ -200,6 +246,8 @@ export function taskToRow(t: Partial<Task>) {
   if (t.quadrantOverride !== undefined) row.quadrant_override = t.quadrantOverride;
   if (t.completedAt !== undefined) row.completed_at = t.completedAt;
   if (t.createdAt !== undefined) row.created_at = t.createdAt;
+  if (t.gradeMin !== undefined) row.grade_min = t.gradeMin;
+  if (t.gradeMax !== undefined) row.grade_max = t.gradeMax;
   return row;
 }
 

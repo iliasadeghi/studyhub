@@ -51,6 +51,9 @@ export function useProfile(): Profile {
   return profile;
 }
 
+/** Teachers assign and mark tasks; students do them. */
+export const useIsTeacher = () => useAuthStore((s) => s.profile?.role === 'teacher');
+
 /** Current user id for store writes (throws if signed out). */
 export function currentUserId(): string {
   const id = useAuthStore.getState().userId;

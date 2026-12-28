@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import type { ClassItem, Task } from '@/types';
 import { DUE_GROUP_LABELS, DUE_GROUP_ORDER, groupTasksByDue, type DueGroup } from '@/utils/dates';
+import { useIsTeacher } from '@/stores/authStore';
 import { cn } from '@/utils/cn';
 import { TaskCard } from './TaskCard';
 
@@ -100,6 +101,7 @@ export function ListView({ tasks, totals = {}, classMap, now, weekStartsOn }: Pr
   const open = tasks.filter((t) => t.status !== 'done');
   const done = tasks.filter((t) => t.status === 'done');
   const groups = groupTasksByDue(open, now, weekStartsOn);
+  const isTeacher = useIsTeacher();
 
   return (
     <div className="space-y-6">
@@ -107,19 +109,19 @@ export function ListView({ tasks, totals = {}, classMap, now, weekStartsOn }: Pr
         <Group
           key={g}
           id={g}
-          label={DUE_GROUP_LABELS[g]}
+          label={isTeacher && g === 'overdue' ? 'Past due' : DUE_GROUP_LABELS[g]}
           tasks={groups[g]}
           total={totals[g]}
           classMap={classMap}
           now={now}
-          danger={g === 'overdue'}
+          danger={!isTeacher && g === 'overdue'}
         />
       ))}
       {done.length > 0 && (
         <Group
           key={open.length === 0 ? 'only-done' : 'done'}
           id="done"
-          label="Completed"
+          label={isTeacher ? 'All marked' : 'Completed'}
           tasks={done}
           total={totals.done}
           classMap={classMap}

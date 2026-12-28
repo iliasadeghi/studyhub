@@ -8,6 +8,7 @@ import { notify } from '@/services/notifications';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { navItemsFor } from '@/layouts/nav';
 import { useAuthStore } from '@/stores/authStore';
+import { MarksModal } from '@/features/tasks/MarksModal';
 import { TaskFormModal } from './task-form/TaskFormModal';
 import { CommandPalette } from './CommandPalette';
 import { ShortcutsModal } from './ShortcutsModal';
@@ -18,10 +19,11 @@ export function GlobalUI() {
   const navigate = useNavigate();
   const location = useLocation();
   const taskFormOpen = useUIStore((s) => s.taskForm.open);
+  const marksOpen = useUIStore((s) => s.marks.open);
   const commandOpen = useUIStore((s) => s.commandOpen);
   const shortcutsOpen = useUIStore((s) => s.shortcutsOpen);
   const { openTaskForm, setCommandOpen, setShortcutsOpen, pushToast } = useUIStore.getState();
-  const anyOpen = taskFormOpen || commandOpen || shortcutsOpen;
+  const anyOpen = taskFormOpen || marksOpen || commandOpen || shortcutsOpen;
   const role = useAuthStore((s) => s.profile?.role);
   const admin = role === 'admin';
 
@@ -71,6 +73,7 @@ export function GlobalUI() {
   return (
     <>
       <TaskFormModal />
+      <MarksModal />
       <CommandPalette />
       <ShortcutsModal />
       <Celebration />

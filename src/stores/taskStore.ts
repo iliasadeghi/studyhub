@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import type { Task, TaskStatus } from '@/types';
 import { supabase } from '@/lib/supabase';
-import { taskToRow } from '@/services/rows';
+import { taskFromRow, taskToRow, type TaskRow } from '@/services/rows';
+import { useAuthStore } from './authStore';
 import { newId, remote, restore, revert } from './sync';
 
 export type TaskInput = Partial<Omit<Task, 'id' | 'createdAt'>> & { title: string };
@@ -10,10 +11,16 @@ interface TaskState {
   tasks: Task[];
   /** Changes still being saved; the task page waits for them before it reads from the server. */
   pendingWrites: number;
+  /** Goes up when the list is reloaded, so the task page reads its page again. */
+  version: number;
   hydrate: (tasks: Task[]) => void;
   reset: () => void;
   /** Add or refresh tasks read from the server. */
   merge: (fresh: Task[]) => void;
+  /** Count a server change as pending while it runs. */
+  track: <T>(op: () => Promise<T>) => Promise<T>;
+  /** Read the tasks again, for changes made by others (new assignments, work handed in, marks). */
+  reload: () => Promise<void>;
   addTask: (input: TaskInput) => Task;
   saveTask: (task: Task) => void;
   updateTask: (id: string, patch: Partial<Task>) => void;
@@ -43,6 +50,17 @@ export function makeTask(input: TaskInput): Task {
     links: [],
     completedAt: null,
     quadrantOverride: null,
+    assignmentId: null,
+    gradeMin: 0,
+    gradeMax: 100,
+    submissionText: '',
+    submissionLink: '',
+    submittedAt: null,
+    grade: null,
+    feedback: '',
+    assignedCount: 0,
+    submittedCount: 0,
+    gradedCount: 0,
     ...input,
     createdAt: now.toISOString(),
   };
@@ -57,10 +75,20 @@ function withStatus(task: Task, status: TaskStatus): Task {
 }
 
 export const useTaskStore = create<TaskState>()((set, get) => {
-  const save = async (...args: Parameters<typeof remote>) => {
+  let writes = 0;
+  const track = async <T>(op: () => Promise<T>) => {
+    writes += 1;
     set((s) => ({ pendingWrites: s.pendingWrites + 1 }));
-    await remote(...args);
-    set((s) => ({ pendingWrites: s.pendingWrites - 1 }));
+    try {
+      return await op();
+    } finally {
+      set((s) => ({ pendingWrites: s.pendingWrites - 1 }));
+    }
+  };
+  const save = async (...args: Parameters<typeof remote>) => {
+    const ok = await track(() => remote(...args));
+    // A teacher's change also updates the students' copies; read the new counts.
+    if (ok && useAuthStore.getState().profile?.role === 'teacher') await get().reload();
   };
 
   /** Apply a change locally, then persist; roll back to the previous list on failure. */
@@ -90,6 +118,16 @@ export const useTaskStore = create<TaskState>()((set, get) => {
   return {
     tasks: [],
     pendingWrites: 0,
+    version: 0,
+    track,
+    reload: async () => {
+      const before = writes;
+      if (get().pendingWrites > 0) return;
+      const { data } = await supabase.from('tasks').select('*').order('due_at');
+      // Failed (keep what we have), or a change was saved meanwhile (this read may predate it).
+      if (!data || writes !== before) return;
+      set((s) => ({ tasks: (data as TaskRow[]).map(taskFromRow), version: s.version + 1 }));
+    },
     hydrate: (tasks) => set({ tasks }),
     reset: () => set({ tasks: [] }),
     merge: (fresh) =>
@@ -142,10 +180,19 @@ export const useTaskStore = create<TaskState>()((set, get) => {
         subtasks: cur.subtasks.map((st) => (st.id === subtaskId ? { ...st, done: !st.done } : st)),
       });
     },
-    // The database unlinks tasks from a class that is deleted or that you leave; mirror it locally.
+    // When a class is deleted or you leave it, the database unlinks your tasks and drops
+    // assignments you haven't worked on; mirror it locally.
     detachClass: (classId) =>
       set((s) => ({
-        tasks: s.tasks.map((t) => (t.classId === classId ? { ...t, classId: null } : t)),
+        tasks: s.tasks
+          .filter(
+            (t) =>
+              t.classId !== classId ||
+              !t.assignmentId ||
+              t.submittedAt !== null ||
+              t.grade !== null,
+          )
+          .map((t) => (t.classId === classId ? { ...t, classId: null } : t)),
       })),
   };
 });

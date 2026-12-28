@@ -6,12 +6,15 @@ export function Draggable({
   id,
   children,
   data,
+  disabled,
 }: {
   id: string;
   children: ReactNode;
   data?: Record<string, unknown>;
+  disabled?: boolean;
 }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id, data });
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id, data, disabled });
+  if (disabled) return <>{children}</>;
   return (
     <div
       ref={setNodeRef}

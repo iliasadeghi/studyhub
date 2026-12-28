@@ -10,6 +10,7 @@ import {
   startOfWeek,
 } from 'date-fns';
 import { CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { useIsTeacher } from '@/stores/authStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useTaskStore } from '@/stores/taskStore';
 import { useEventStore } from '@/stores/eventStore';
@@ -38,7 +39,9 @@ export default function CalendarPage() {
   const [selected, setSelected] = useState(now);
   const [showPlan, setShowPlan] = useState(true);
   const [dragging, setDragging] = useState<CalendarItem | null>(null);
-  const items = useCalendarItems(showPlan, now);
+  const isTeacher = useIsTeacher();
+  // Study blocks are for the people doing the tasks.
+  const items = useCalendarItems(showPlan && !isTeacher, now);
   const sensors = useDndSensors();
 
   const step = (dir: 1 | -1) =>
@@ -148,21 +151,23 @@ export default function CalendarPage() {
               <ChevronRight className="h-4 w-4" />
             </IconButton>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={showPlan}
-            onClick={() => setShowPlan((v) => !v)}
-            className={cn(
-              'inline-flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-semibold transition-colors',
-              showPlan
-                ? 'border-accent bg-accent-soft text-accent-text'
-                : 'border-border text-muted hover:text-fg',
-            )}
-          >
-            <Sparkles className="h-4 w-4" aria-hidden />
-            Study plan
-          </button>
+          {!isTeacher && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showPlan}
+              onClick={() => setShowPlan((v) => !v)}
+              className={cn(
+                'inline-flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-semibold transition-colors',
+                showPlan
+                  ? 'border-accent bg-accent-soft text-accent-text'
+                  : 'border-border text-muted hover:text-fg',
+              )}
+            >
+              <Sparkles className="h-4 w-4" aria-hidden />
+              Study plan
+            </button>
+          )}
         </div>
       </header>
 
@@ -176,8 +181,8 @@ export default function CalendarPage() {
           <div className="min-w-0">
             {mode === 'month' ? <MonthView {...viewProps} /> : <WeekView {...viewProps} />}
             <p className="mt-3 text-xs text-muted">
-              Tip: drag a task or event to another day to reschedule it. Dashed items are suggested
-              study blocks.
+              Tip: drag a task or event to another day to reschedule it
+              {isTeacher ? ' for the whole class.' : '. Dashed items are suggested study blocks.'}
             </p>
           </div>
           <DayPanel day={selected} items={items.get(dayKey(selected)) ?? []} now={now} />

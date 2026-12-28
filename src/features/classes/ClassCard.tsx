@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Clock, DoorOpen, User } from 'lucide-react';
 import type { ClassItem, Task, Teacher } from '@/types';
+import { useIsTeacher } from '@/stores/authStore';
 import { subjectVars } from '@/utils/colors';
 import { formatDue, isOverdue } from '@/utils/dates';
 import { rankTasks } from '@/utils/priority';
@@ -24,7 +25,10 @@ export function ClassCard({
 }) {
   const v = subjectVars(cls.color);
   const open = tasks.filter((t) => t.status !== 'done');
-  const overdue = open.filter((t) => isOverdue(t, now)).length;
+  const isTeacher = useIsTeacher();
+  const urgent = open.filter((t) =>
+    isTeacher ? t.status === 'in_progress' : isOverdue(t, now),
+  ).length;
   const next = rankTasks(open, now)[0];
 
   return (
@@ -66,7 +70,12 @@ export function ClassCard({
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3 text-sm">
           <span className="font-semibold">
             {open.length} open task{open.length === 1 ? '' : 's'}
-            {overdue > 0 && <span className="text-danger-text"> · {overdue} overdue</span>}
+            {urgent > 0 && (
+              <span className="text-danger-text">
+                {' '}
+                · {urgent} {isTeacher ? 'to mark' : 'overdue'}
+              </span>
+            )}
           </span>
           {next && (
             <span className="truncate text-xs text-muted">Next: {formatDue(next.dueAt, now)}</span>

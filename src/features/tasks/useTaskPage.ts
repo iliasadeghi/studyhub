@@ -17,6 +17,7 @@ export function useTaskPage(
 ) {
   const stored = useTaskStore((s) => s.tasks);
   const saving = useTaskStore((s) => s.pendingWrites > 0);
+  const version = useTaskStore((s) => s.version);
   const [fetched, setFetched] = useState<TaskPage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -42,7 +43,7 @@ export function useTaskPage(
         setLoading(false);
       });
     return () => ctrl.abort();
-  }, [view, filters, pageNumber, weekStartsOn, saving, attempt]);
+  }, [view, filters, pageNumber, weekStartsOn, saving, version, attempt]);
 
   const result = useMemo(() => {
     if (fetched?.view !== view) return null;

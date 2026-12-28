@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AlarmClock, BookOpenText, CheckCircle2, ListTodo } from 'lucide-react';
 import type { ClassItem, Note, Task } from '@/types';
+import { useIsTeacher } from '@/stores/authStore';
 import { isOverdue } from '@/utils/dates';
 import { rankTasks } from '@/utils/priority';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -45,7 +46,10 @@ function Stat({
 export function ClassOverview({ cls, tasks, notes, now, onTab }: Props) {
   const open = tasks.filter((t) => t.status !== 'done');
   const done = tasks.length - open.length;
-  const overdue = open.filter((t) => isOverdue(t, now)).length;
+  const isTeacher = useIsTeacher();
+  const urgent = open.filter((t) =>
+    isTeacher ? t.status === 'in_progress' : isOverdue(t, now),
+  ).length;
   const next = rankTasks(open, now).slice(0, 4);
   const recentNotes = [...notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
 
@@ -60,13 +64,13 @@ export function ClassOverview({ cls, tasks, notes, now, onTab }: Props) {
         />
         <Stat
           icon={<AlarmClock className="h-5 w-5" />}
-          label="Overdue"
-          value={overdue}
-          tone={overdue ? 'var(--danger)' : undefined}
+          label={isTeacher ? 'To mark' : 'Overdue'}
+          value={urgent}
+          tone={urgent ? 'var(--danger)' : undefined}
         />
         <Stat
           icon={<CheckCircle2 className="h-5 w-5" />}
-          label="Completed"
+          label={isTeacher ? 'All marked' : 'Completed'}
           value={done}
           tone="var(--success)"
         />
@@ -105,13 +109,15 @@ export function ClassOverview({ cls, tasks, notes, now, onTab }: Props) {
         <Card className="flex flex-col items-center justify-center gap-3 text-center">
           <ProgressRing
             value={tasks.length ? done / tasks.length : 0}
-            label={`${done} of ${tasks.length} tasks completed`}
+            label={`${done} of ${tasks.length} tasks ${isTeacher ? 'marked' : 'completed'}`}
           >
             <span className="text-lg font-extrabold">
               {tasks.length ? Math.round((done / tasks.length) * 100) : 0}%
             </span>
           </ProgressRing>
-          <p className="text-sm text-muted">of all {cls.name} tasks done</p>
+          <p className="text-sm text-muted">
+            of all {cls.name} tasks {isTeacher ? 'marked' : 'done'}
+          </p>
         </Card>
       </div>
       <Card>

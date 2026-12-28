@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/ui/Misc';
 import { SubjectTag } from '@/components/ui/Badge';
 import { TaskCheckbox } from '@/components/ui/TaskCheckbox';
 import { PriorityBadge } from '@/features/tasks/PriorityBadge';
+import { checkboxLabel } from '@/features/tasks/taskMeta';
 import { useTaskActions } from '@/features/tasks/useTaskActions';
 import { useUIStore } from '@/stores/uiStore';
 
@@ -76,7 +77,7 @@ export function FocusNowCard({
                   <TaskCheckbox
                     checked={false}
                     onChange={(o) => toggleComplete(t, o)}
-                    label={`Complete "${t.title}"`}
+                    label={checkboxLabel(t)}
                     color={cls ? subjectVars(cls.color).solid : undefined}
                   />
                   <div className="min-w-0 flex-1">
