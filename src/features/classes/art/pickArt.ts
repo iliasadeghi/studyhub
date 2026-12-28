@@ -73,14 +73,9 @@ export const ART_COLORS: Partial<Record<ArtKind, SubjectColor>> = {
   sports: 'lime',
 };
 
-/** Soft gradient + dot grid used behind a subject illustration. */
+/** The class color, softly, behind its illustration. */
 export function artBackground(color: SubjectColor) {
-  const v = subjectVars(color);
-  return {
-    backgroundColor: v.soft,
-    backgroundImage: `radial-gradient(circle at 1px 1px, color-mix(in srgb, ${v.solid} 24%, transparent) 1px, transparent 0), linear-gradient(120deg, color-mix(in srgb, ${v.solid} 12%, transparent), transparent 60%)`,
-    backgroundSize: '14px 14px, 100% 100%',
-  };
+  return { backgroundColor: subjectVars(color).soft };
 }
 
 function hash(text: string): number {

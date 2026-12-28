@@ -49,7 +49,7 @@ export function Tabs<T extends string>({
       role="tablist"
       aria-label={label}
       className={cn(
-        'inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-md border border-border bg-surface-2 p-1',
+        'inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-md bg-surface-2 p-1',
         className,
       )}
     >
@@ -77,7 +77,7 @@ export function Tabs<T extends string>({
             {active && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-sm bg-surface shadow-soft dark:bg-surface-3"
+                className="absolute inset-0 rounded-sm bg-surface shadow-card dark:bg-surface-3"
                 transition={{ type: 'spring', stiffness: 500, damping: 38 }}
               />
             )}

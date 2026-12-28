@@ -34,11 +34,11 @@ function NavEntry({
       title={compact ? label : undefined}
       className={({ isActive }) =>
         cn(
-          'relative flex h-10 items-center gap-3 rounded-md px-3 text-sm font-semibold transition-colors duration-150',
+          'relative flex h-10 items-center gap-3 rounded-md px-3 text-base transition-colors duration-150',
           compact && 'justify-center px-0',
           isActive
-            ? 'bg-accent-soft text-accent-text'
-            : 'text-muted hover:bg-surface-2 hover:text-fg',
+            ? 'bg-surface font-semibold text-fg shadow-card dark:bg-surface-3'
+            : 'text-muted hover:bg-surface-3/60 hover:text-fg',
         )
       }
     >
@@ -47,7 +47,7 @@ function NavEntry({
       {!!badge && (
         <span
           className={cn(
-            'grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold',
+            'grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-semibold',
             badgeTone === 'danger'
               ? 'bg-danger text-white dark:text-[#1a0b0b]'
               : 'bg-accent text-accent-fg',
@@ -98,7 +98,7 @@ export function Sidebar() {
       <aside
         aria-label="Main navigation"
         className={cn(
-          'fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border bg-surface transition-[width] duration-200 ease-smooth md:flex',
+          'fixed inset-y-0 left-0 z-40 hidden flex-col bg-surface-2 transition-[width] dark:bg-surface duration-200 ease-smooth md:flex',
           compact ? 'w-[72px]' : 'w-[248px]',
           !isDesktop && expanded && 'shadow-pop',
         )}
@@ -114,13 +114,13 @@ export function Sidebar() {
               onClick={() => openTaskForm()}
               aria-label={compact ? 'New task' : undefined}
               title={compact ? 'New task (N)' : undefined}
-              className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-accent px-3 text-sm font-semibold text-accent-fg shadow-soft transition-all hover:bg-accent-hover active:scale-[0.98]"
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-base font-semibold text-fg transition-colors hover:border-accent hover:text-accent-text"
             >
               <Plus className="h-4 w-4 shrink-0" aria-hidden />
               {!compact && (
                 <>
                   <span>New task</span>
-                  <span className="ml-auto opacity-80">
+                  <span className="ml-auto">
                     <Kbd>N</Kbd>
                   </span>
                 </>
@@ -143,12 +143,12 @@ export function Sidebar() {
               compact={compact}
               badge={item.to === '/tasks' ? urgent : item.to === '/messages' ? unread : 0}
               badgeLabel={item.to === '/messages' ? 'unread' : teacher ? 'to mark' : 'overdue'}
-              badgeTone={item.to === '/messages' ? 'accent' : 'danger'}
+              badgeTone={item.to === '/messages' || teacher ? 'accent' : 'danger'}
             />
           ))}
         </nav>
 
-        <div className={cn('space-y-1 border-t border-border py-3', compact ? 'px-4' : 'px-3')}>
+        <div className={cn('space-y-1 py-3', compact ? 'px-4' : 'px-3')}>
           <NavEntry item={SETTINGS_ITEM} label={SETTINGS_ITEM.label} compact={compact} />
           {!isDesktop && (
             <button
@@ -157,7 +157,7 @@ export function Sidebar() {
               aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
               aria-expanded={expanded}
               className={cn(
-                'flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-semibold text-muted hover:bg-surface-2 hover:text-fg',
+                'flex h-10 w-full items-center gap-3 rounded-md px-3 text-base text-muted hover:bg-surface-3/60 hover:text-fg',
                 compact && 'justify-center px-0',
               )}
             >

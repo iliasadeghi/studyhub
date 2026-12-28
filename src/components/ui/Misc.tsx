@@ -27,20 +27,7 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="relative">
-        <div
-          aria-hidden
-          className="absolute inset-0 scale-150 rounded-full bg-accent-soft blur-xl"
-        />
-        <div
-          className={cn(
-            'relative grid place-items-center rounded-xl border border-border bg-surface text-accent-text shadow-card',
-            compact ? 'h-12 w-12' : 'h-16 w-16',
-          )}
-        >
-          {icon}
-        </div>
-      </div>
+      <div className="text-subtle">{icon}</div>
       <div className="mt-1 max-w-sm">
         <p className={cn('font-bold', compact ? 'text-sm' : 'text-lg')}>{title}</p>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
@@ -68,56 +55,6 @@ export function PageSkeleton() {
   );
 }
 
-export function ProgressRing({
-  value,
-  size = 96,
-  stroke = 9,
-  label,
-  children,
-}: {
-  value: number;
-  size?: number;
-  stroke?: number;
-  label: string;
-  children?: ReactNode;
-}) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const pct = Math.max(0, Math.min(1, value));
-  return (
-    <div
-      className="relative inline-grid place-items-center"
-      style={{ width: size, height: size }}
-      role="img"
-      aria-label={label}
-    >
-      <svg width={size} height={size} className="-rotate-90">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="var(--surface-3)"
-          strokeWidth={stroke}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="var(--accent)"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - pct)}
-          style={{ transition: 'stroke-dashoffset 600ms var(--ease)' }}
-        />
-      </svg>
-      <div className="absolute inset-0 grid place-items-center">{children}</div>
-    </div>
-  );
-}
-
 export function Avatar({
   name,
   color = 'blue',
@@ -140,7 +77,7 @@ export function Avatar({
     <span
       aria-hidden
       className={cn(
-        'grid shrink-0 place-items-center rounded-full font-bold',
+        'grid shrink-0 place-items-center rounded-full font-semibold',
         sizes[size],
         className,
       )}
@@ -153,7 +90,7 @@ export function Avatar({
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-surface-2 px-1.5 font-mono text-[11px] font-medium text-muted">
+    <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-surface-2 px-1.5 font-mono text-xs font-medium text-muted">
       {children}
     </kbd>
   );
@@ -197,7 +134,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted sm:text-base">{description}</p>}

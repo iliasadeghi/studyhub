@@ -64,7 +64,7 @@ export function SubjectArt({
       aria-hidden
       focusable="false"
       className={cn('pointer-events-none select-none', className)}
-      fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+      fontFamily="Figtree, system-ui, sans-serif"
     >
       <Art s={v.solid} t={v.text} />
     </svg>

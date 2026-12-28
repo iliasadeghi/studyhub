@@ -5,23 +5,23 @@
 /* ---------- Design tokens ---------- */
 :root {
   color-scheme: light;
-  --bg: #f7f7fb;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f1f2f6;
-  --surface-3: #e8e9ef;
-  --border: #e4e5ec;
-  --border-strong: #d2d4de;
-  --text: #14151a;
-  --text-muted: #5d6070;
-  --text-subtle: #6e7180;
+  --surface-2: #f2f4f7;
+  --surface-3: #e5e9ee;
+  --border: #dfe4ea;
+  --border-strong: #b9c2cd;
+  --text: #18212c;
+  --text-muted: #536070;
+  --text-subtle: #657182;
 
-  --accent: #5b5bd6;
-  --accent-hover: #4b4bc4;
+  --accent: #23479b;
+  --accent-hover: #1a377d;
   --accent-fg: #ffffff;
-  --accent-soft: #ededfc;
-  --accent-text: #4747c2;
+  --accent-soft: #e7edf8;
+  --accent-text: #23479b;
 
-  --success: #15803d;
+  --success: #147639;
   --success-soft: #e7f6ec;
   --warning: #b45309;
   --warning-soft: #fdf3e2;
@@ -33,8 +33,8 @@
   --orange: #c2410c;
   --orange-soft: #fdeee4;
 
-  --shadow-sm: 0 1px 2px rgb(16 18 30 / 0.04), 0 1px 3px rgb(16 18 30 / 0.04);
-  --shadow-md: 0 1px 2px rgb(16 18 30 / 0.04), 0 4px 16px rgb(16 18 30 / 0.06);
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 1px 2px rgb(24 33 44 / 0.06), 0 4px 14px rgb(24 33 44 / 0.08);
   --shadow-lg: 0 8px 24px rgb(16 18 30 / 0.1), 0 24px 64px rgb(16 18 30 / 0.12);
 
   /* Subject colors: solid = dots/borders, text = AA-contrast label text */
@@ -65,7 +65,7 @@
   --accent-text: #0b6f63;
 }
 :root[data-accent='rose'] {
-  --accent: #d93f4c;
+  --accent: #cf3543;
   --accent-hover: #c2323e;
   --accent-soft: #fdeced;
   --accent-text: #b4232f;
@@ -85,21 +85,21 @@
 
 .dark {
   color-scheme: dark;
-  --bg: #0e0f13;
-  --surface: #16181d;
-  --surface-2: #1e2027;
-  --surface-3: #272a33;
-  --border: #2a2d36;
-  --border-strong: #3a3e4a;
-  --text: #ecedf1;
-  --text-muted: #a3a6b3;
-  --text-subtle: #8b8e9b;
+  --bg: #11151b;
+  --surface: #171c24;
+  --surface-2: #1e242e;
+  --surface-3: #2a323e;
+  --border: #29313c;
+  --border-strong: #465160;
+  --text: #e8ecf1;
+  --text-muted: #a4afbd;
+  --text-subtle: #8c98a8;
 
-  --accent: #8b8dfc;
-  --accent-hover: #a2a4ff;
-  --accent-fg: #0e0f13;
-  --accent-soft: rgb(139 141 252 / 0.14);
-  --accent-text: #a9abff;
+  --accent: #9db7f4;
+  --accent-hover: #b7caf8;
+  --accent-fg: #101a30;
+  --accent-soft: rgb(157 183 244 / 0.15);
+  --accent-text: #aec3f6;
 
   --success: #4ade80;
   --success-soft: rgb(74 222 128 / 0.12);
@@ -113,7 +113,7 @@
   --orange: #fb923c;
   --orange-soft: rgb(251 146 60 / 0.13);
 
-  --shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.02);
+  --shadow-sm: 0 0 #0000;
   --shadow-md: 0 0 0 1px rgb(255 255 255 / 0.03), 0 4px 16px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 0 0 1px rgb(255 255 255 / 0.05), 0 24px 64px rgb(0 0 0 / 0.55);
 
@@ -160,7 +160,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-bg: var(--bg);
@@ -189,19 +189,25 @@
   --color-orange: var(--orange);
   --color-orange-soft: var(--orange-soft);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  /* Three weights carry the whole app: 400 to read, 500 to scan, 600 for headings. */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --tracking-tight: -0.01em;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 
   --shadow-soft: var(--shadow-sm);
   --shadow-card: var(--shadow-md);
   --shadow-pop: var(--shadow-lg);
 
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 0.9375rem;
-  --text-lg: 1.0625rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
   --text-3xl: 1.875rem;
@@ -220,8 +226,8 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    line-height: 1.55;
+    font-size: 1rem;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -229,8 +235,8 @@
   h2,
   h3,
   h4 {
-    letter-spacing: -0.015em;
     line-height: 1.25;
+    text-wrap: balance;
   }
   :focus-visible {
     outline: 2px solid var(--accent);

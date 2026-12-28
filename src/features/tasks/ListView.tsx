@@ -39,12 +39,12 @@ function Group({
   const headingId = `group-${id}`;
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="mb-2">
+      <h2 id={headingId} className="mb-1">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="flex w-full items-center gap-2 rounded-sm py-1 text-left text-sm font-bold"
+          className="flex w-full items-center gap-2 rounded-sm py-1 text-left text-lg font-bold"
         >
           <ChevronDown
             className={cn(
@@ -54,12 +54,7 @@ function Group({
             aria-hidden
           />
           <span className={cn(danger && 'text-danger-text')}>{label}</span>
-          <span
-            className={cn(
-              'grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px]',
-              danger ? 'bg-danger-soft text-danger-text' : 'bg-surface-2 text-muted',
-            )}
-          >
+          <span className={cn('text-base font-normal', danger ? 'text-danger-text' : 'text-muted')}>
             {Math.max(total, tasks.length)}
           </span>
         </button>
@@ -71,7 +66,7 @@ function Group({
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="space-y-2 overflow-hidden p-0.5"
+            className="divide-y divide-border overflow-hidden px-0.5"
           >
             <AnimatePresence initial={false}>
               {tasks.map((t) => (
@@ -83,6 +78,7 @@ function Group({
                   exit={{ opacity: 0, x: 24, transition: { duration: 0.18 } }}
                 >
                   <TaskCard
+                    variant="list"
                     task={t}
                     classItem={t.classId ? classMap[t.classId] : undefined}
                     now={now}
@@ -104,7 +100,7 @@ export function ListView({ tasks, totals = {}, classMap, now, weekStartsOn }: Pr
   const isTeacher = useIsTeacher();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {DUE_GROUP_ORDER.filter((g) => groups[g].length > 0).map((g: DueGroup) => (
         <Group
           key={g}

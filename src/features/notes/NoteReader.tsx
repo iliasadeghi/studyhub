@@ -141,7 +141,7 @@ export function NoteReader({ note, cls }: { note: Note; cls?: ClassItem }) {
       {toc.length > 2 && (
         <aside className="hidden xl:block" aria-label="Table of contents">
           <div className="sticky top-24">
-            <p className="mb-2 flex items-center gap-2 px-2 text-xs font-bold tracking-wide text-muted uppercase">
+            <p className="mb-2 flex items-center gap-2 px-2 text-xs font-bold text-muted">
               <ListTree className="h-3.5 w-3.5" aria-hidden /> On this page
             </p>
             <Toc entries={toc} />

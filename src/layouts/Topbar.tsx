@@ -22,7 +22,7 @@ export function Topbar() {
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-bg/80 backdrop-blur-md print:hidden">
+    <header className="sticky top-0 z-20 bg-bg print:hidden">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="rounded-md md:hidden" aria-label="StudyHub home">
           <Logo compact />
@@ -31,7 +31,7 @@ export function Topbar() {
         <button
           type="button"
           onClick={() => setCommandOpen(true)}
-          className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-md border border-border bg-surface px-3 text-sm text-muted shadow-soft transition-colors hover:border-border-strong md:max-w-sm"
+          className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-md bg-surface-2 px-3 text-sm text-muted transition-colors hover:bg-surface-3 md:max-w-sm"
           aria-label="Search or jump to (command palette)"
         >
           <Search className="h-4 w-4 shrink-0" aria-hidden />

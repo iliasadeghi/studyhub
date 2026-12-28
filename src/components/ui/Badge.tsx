@@ -24,7 +24,7 @@ export function Badge({ tone = 'neutral', icon, className, children, ...rest }: 
   return (
     <span
       className={cn(
-        'inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-semibold whitespace-nowrap',
+        'inline-flex h-6 shrink-0 items-center gap-1 rounded-sm px-2 text-xs font-semibold whitespace-nowrap',
         tones[tone],
         className,
       )}
@@ -49,16 +49,11 @@ export function SubjectTag({
   return (
     <span
       className={cn(
-        'inline-flex h-6 max-w-full shrink-0 items-center gap-1.5 truncate rounded-full px-2.5 text-xs font-semibold',
+        'inline-flex max-w-full shrink-0 items-center gap-1.5 truncate font-semibold text-fg',
         className,
       )}
-      style={{ background: v.soft, color: v.text }}
     >
-      <span
-        aria-hidden
-        className="h-1.5 w-1.5 shrink-0 rounded-full"
-        style={{ background: v.solid }}
-      />
+      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: v.solid }} />
       <span className="truncate">{children}</span>
     </span>
   );

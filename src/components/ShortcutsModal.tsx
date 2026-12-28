@@ -48,7 +48,7 @@ export function ShortcutsModal() {
             key={g.title}
             className={g.title === 'Lists & boards' ? 'sm:col-span-2' : undefined}
           >
-            <h3 className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">{g.title}</h3>
+            <h3 className="mb-2 text-xs font-bold text-muted">{g.title}</h3>
             <ul className="divide-y divide-border">
               {g.items.map((it) => (
                 <li key={it.label} className="flex items-center justify-between gap-3 py-2 text-sm">

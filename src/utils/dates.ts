@@ -21,7 +21,7 @@ export const DUE_GROUP_LABELS: Record<DueGroup, string> = {
   overdue: 'Overdue',
   today: 'Today',
   tomorrow: 'Tomorrow',
-  thisWeek: 'This Week',
+  thisWeek: 'Next 7 days',
   later: 'Later',
 };
 

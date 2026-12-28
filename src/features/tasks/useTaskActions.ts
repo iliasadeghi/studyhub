@@ -4,8 +4,6 @@ import { useIsTeacher } from '@/stores/authStore';
 import { useTaskStore } from '@/stores/taskStore';
 import { useUIStore } from '@/stores/uiStore';
 
-const CHEERS = ['Nice work!', 'Crushed it!', 'One down!', 'Look at you go!', 'Done and dusted!'];
-
 /** Task mutations that come with toasts, undo, and celebration. */
 export function useTaskActions() {
   const pushToast = useUIStore((s) => s.pushToast);
@@ -24,8 +22,8 @@ export function useTaskActions() {
         celebrate(origin);
         pushToast({
           variant: 'celebrate',
-          title: CHEERS[Math.floor(Math.random() * CHEERS.length)],
-          description: `"${task.title}" marked complete.`,
+          title: 'Task done',
+          description: task.title,
           action: { label: 'Undo', onClick: () => useTaskStore.getState().restoreTask(before) },
         });
       }

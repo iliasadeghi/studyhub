@@ -86,9 +86,7 @@ function ClassGroup({
         <ul className="mt-0.5 mb-2 ml-4 border-l border-border pl-2">
           {groupByUnit(notes).map(([unit, list]) => (
             <li key={unit} className="mb-1">
-              <p className="px-2 pt-1.5 pb-0.5 text-[11px] font-bold tracking-wide text-subtle uppercase">
-                {unit}
-              </p>
+              <p className="px-2 pt-1.5 pb-0.5 text-xs font-bold text-subtle">{unit}</p>
               <ul>
                 {list.map((n) => (
                   <li key={n.id}>

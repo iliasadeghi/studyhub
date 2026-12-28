@@ -64,13 +64,11 @@ export function TeacherProfileCard({
 
       <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
         <section>
-          <h3 className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">
-            Office hours
-          </h3>
+          <h3 className="mb-2 text-xs font-bold text-muted">Office hours</h3>
           <OfficeHoursList teacher={teacher} />
         </section>
         <section>
-          <h3 className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">Contact</h3>
+          <h3 className="mb-2 text-xs font-bold text-muted">Contact</h3>
           {teacher.email ? (
             <a
               href={`mailto:${teacher.email}`}

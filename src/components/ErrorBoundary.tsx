@@ -34,7 +34,8 @@ export class ErrorBoundary extends Component<Props, State> {
         <div>
           <h1 className="text-xl font-bold">Something went wrong</h1>
           <p className="mt-1 text-sm text-muted">
-            This page hit an unexpected error. Your data is safe — try again, or head back home.
+            This page hit an unexpected error. Your data is safe. Try again, or go back to the
+            dashboard.
           </p>
           <pre className="mt-3 max-h-24 overflow-auto rounded-md bg-surface-2 p-2 text-left text-xs text-muted">
             {this.state.error.message}

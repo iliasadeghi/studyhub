@@ -50,7 +50,7 @@ export function ClassRoster({
                 <MessageCircle className="h-4 w-4" aria-hidden />
                 <span className="hidden sm:inline">Message</span>
                 {unread > 0 && (
-                  <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-accent-fg">
+                  <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-xs font-bold text-accent-fg">
                     {unread}
                     <span className="sr-only"> unread</span>
                   </span>

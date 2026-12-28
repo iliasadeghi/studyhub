@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BellRing, X } from 'lucide-react';
 import { useIsTeacher } from '@/stores/authStore';
@@ -26,6 +26,7 @@ export function ReminderBanner() {
   const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);
   const now = useNow();
   const isTeacher = useIsTeacher();
+  const { pathname } = useLocation();
   const [dismissedKey, setDismissedKey] = useState(() => readSession(DISMISS_KEY));
 
   const dueSoon = useMemo(() => {
@@ -59,7 +60,8 @@ export function ReminderBanner() {
     }
   }, [dueSoon, notificationsEnabled]);
 
-  const visible = dueSoon.length > 0 && dismissedKey !== signature;
+  // The dashboard already starts with what is due.
+  const visible = pathname !== '/' && dueSoon.length > 0 && dismissedKey !== signature;
 
   return (
     <AnimatePresence initial={false}>
@@ -73,13 +75,16 @@ export function ReminderBanner() {
           role="status"
         >
           <div className="mx-auto max-w-[1200px] px-4 pt-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3 rounded-lg border border-warning/30 bg-warning-soft px-4 py-2.5 text-sm">
+            <div className="flex items-center gap-3 rounded-md bg-warning-soft px-4 py-2 text-sm">
               <BellRing className="h-4 w-4 shrink-0 text-warning" aria-hidden />
               <p className="min-w-0 flex-1">
                 <span className="font-semibold">
                   {pluralize(dueSoon.length, 'task')} due in the next 24 hours
                 </span>
-                <span className="hidden text-muted sm:inline"> — next up: {dueSoon[0].title}</span>
+                <span className="hidden text-muted sm:inline">
+                  : {dueSoon[0].title}
+                  {dueSoon.length > 1 && ` and ${dueSoon.length - 1} more`}
+                </span>
               </p>
               <Link
                 to="/tasks"

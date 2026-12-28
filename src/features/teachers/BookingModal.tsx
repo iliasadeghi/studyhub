@@ -71,7 +71,7 @@ function BookingForm({
       });
       pushToast({
         variant: 'success',
-        title: 'Booked!',
+        title: 'Time booked',
         description: `${format(slot.start, 'EEE, MMM d')} at ${format(slot.start, 'h:mm a')}. ${teacher.name} can see it on their dashboard.`,
       });
       onDone();

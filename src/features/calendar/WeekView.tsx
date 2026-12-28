@@ -46,7 +46,7 @@ function DayColumn({
         aria-current={isToday ? 'date' : undefined}
         className="mb-2 flex items-center gap-2 rounded-md p-1 text-left hover:bg-surface-2 md:flex-col md:items-start md:gap-0"
       >
-        <span className="text-xs font-bold text-muted uppercase">{format(day, 'EEE')}</span>
+        <span className="text-xs font-bold text-muted">{format(day, 'EEE')}</span>
         <span
           className={cn(
             'grid h-8 w-8 place-items-center rounded-full text-base font-extrabold',

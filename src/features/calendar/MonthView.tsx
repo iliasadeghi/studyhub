@@ -96,7 +96,7 @@ function DayCell({
           <CalendarChip key={it.id} item={it} onClick={() => onOpenItem(it)} />
         ))}
         {extra > 0 && (
-          <span className="px-1.5 text-[11px] font-semibold text-muted">+{extra} more</span>
+          <span className="px-1.5 text-xs font-semibold text-muted">+{extra} more</span>
         )}
       </div>
     </div>

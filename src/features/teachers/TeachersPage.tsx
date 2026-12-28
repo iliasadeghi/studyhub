@@ -38,7 +38,7 @@ export default function TeachersPage() {
         description={
           teacherView
             ? 'Everyone enrolled in your classes. Message them directly.'
-            : 'Reach out early — teachers love students who ask questions.'
+            : 'Send a message or book a time in their office hours.'
         }
       />
       <div className="relative mb-5 max-w-sm">
@@ -99,7 +99,7 @@ export default function TeachersPage() {
                     >
                       {t.name}
                     </Link>
-                    <div className="mt-1 flex flex-wrap gap-1">
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                       {teacherClasses.length > 0 ? (
                         teacherClasses.map((c) => (
                           <SubjectTag key={c.id} color={c.color}>
@@ -139,7 +139,7 @@ export default function TeachersPage() {
                       <Mail className="h-4 w-4" aria-hidden />
                       <span className="sr-only">Email</span>
                     </dt>
-                    <dd className="truncate text-muted">{t.email || '—'}</dd>
+                    <dd className="truncate text-muted">{t.email || 'No email'}</dd>
                   </div>
                   {!teacherView && (
                     <div className="flex gap-2">

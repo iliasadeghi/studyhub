@@ -199,10 +199,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         {results.map((c, i) => (
           <li key={`${c.group}-${c.id}`} role="presentation">
             {(i === 0 || results[i - 1].group !== c.group) && (
-              <p
-                className="px-3 pt-3 pb-1 text-[11px] font-bold tracking-wide text-subtle uppercase"
-                aria-hidden
-              >
+              <p className="px-3 pt-3 pb-1 text-xs font-bold text-subtle" aria-hidden>
                 {c.group}
               </p>
             )}

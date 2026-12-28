@@ -59,17 +59,7 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-clip px-4 py-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 -left-40 h-[28rem] w-[28rem] rounded-full bg-accent-soft blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-40 -bottom-40 h-[28rem] w-[28rem] rounded-full blur-3xl"
-        style={{ background: 'color-mix(in srgb, var(--c-cyan) 16%, transparent)' }}
-      />
-
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-surface-2 px-4 py-10">
       <main className="relative w-full max-w-2xl">
         <div className="mb-6 flex items-center justify-between">
           <Logo />
@@ -82,7 +72,7 @@ export default function OnboardingPage() {
           </button>
         </div>
 
-        <div className="rounded-xl border border-border bg-surface p-6 shadow-pop sm:p-8">
+        <div className="rounded-xl bg-surface p-6 sm:p-8">
           <ol className="mb-6 flex items-center gap-2" aria-label="Progress">
             {STEPS.map((s, i) => (
               <li
@@ -117,7 +107,7 @@ export default function OnboardingPage() {
                 <form onSubmit={(e) => void saveProfile(e)} className="space-y-5" noValidate>
                   <div>
                     <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                      Welcome to StudyHub 👋
+                      Welcome to StudyHub
                     </h1>
                     <p className="mt-2 text-muted">
                       {teacher
