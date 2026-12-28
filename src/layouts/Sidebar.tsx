@@ -4,7 +4,7 @@ import { useUIStore } from '@/stores/uiStore';
 import { useProfile } from '@/stores/authStore';
 import { useUnreadCount } from '@/hooks/useUnread';
 import { useTaskStore } from '@/stores/taskStore';
-import { useIsDesktop } from '@/hooks/useMediaQuery';
+import { useClassPage, useMediaQuery } from '@/hooks/useMediaQuery';
 import { isOverdue } from '@/utils/dates';
 import { cn } from '@/utils/cn';
 import { Avatar, Kbd } from '@/components/ui/Misc';
@@ -62,9 +62,9 @@ function NavEntry({
   );
 }
 
-/** Full sidebar on desktop (≥1024px); collapsible icon rail on tablet (768–1023px). */
+/** Full sidebar on desktop (≥1024px, or 1280px on a class page); collapsible icon rail below that. */
 export function Sidebar() {
-  const isDesktop = useIsDesktop();
+  const isDesktop = useMediaQuery(`(min-width: ${useClassPage() ? 1280 : 1024}px)`);
   const expanded = useUIStore((s) => s.sidebarExpanded);
   const toggle = useUIStore((s) => s.toggleSidebar);
   const openTaskForm = useUIStore((s) => s.openTaskForm);

@@ -14,6 +14,7 @@ import {
   subDays,
 } from 'date-fns';
 import type { Task } from '@/types';
+import { pluralize } from './format';
 
 export type DueGroup = 'overdue' | 'today' | 'tomorrow' | 'thisWeek' | 'later';
 
@@ -34,6 +35,27 @@ export function isOverdue(task: Pick<Task, 'dueAt' | 'status'>, now: Date = new 
 /** Handed in after the due date. */
 export const isLate = (submittedAt: string | null, dueAt: string) =>
   submittedAt !== null && new Date(submittedAt) > new Date(dueAt);
+
+/** "1 day 19 hours", or "Overdue by 3 hours". Rounds down, so nobody thinks they have longer. */
+export function timeToDue(dueAt: string, now: Date = new Date()): string {
+  const due = new Date(dueAt);
+  const minutes = Math.floor(Math.abs(due.getTime() - now.getTime()) / 60_000);
+  const parts: [number, string][] = [
+    [Math.floor(minutes / 1440), 'day'],
+    [Math.floor((minutes % 1440) / 60), 'hour'],
+    [minutes % 60, 'minute'],
+  ];
+  const from = parts.findIndex(([n]) => n > 0);
+  const distance =
+    from < 0
+      ? 'less than a minute'
+      : parts
+          .slice(from, from + 2)
+          .filter(([n]) => n > 0)
+          .map(([n, unit]) => pluralize(n, unit))
+          .join(' ');
+  return isBefore(due, now) ? `Overdue by ${distance}` : distance;
+}
 
 /** Last moment of today, tomorrow and "this week", in local time. */
 export function dueGroupEnds(now: Date, weekStartsOn: 0 | 1 = 1) {

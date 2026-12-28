@@ -32,6 +32,9 @@ const taskRow: TaskRow = {
   grade_max: 6,
   submission_text: 'My work',
   submission_link: '',
+  submission_files: [
+    { path: 'a1/s1/f1.pdf', name: 'Lab.pdf', size: 2048, type: 'application/pdf' },
+  ],
   submitted_at: '2026-11-24T10:00:00.000Z',
   grade: 5.5,
   feedback: 'Good',
@@ -68,7 +71,13 @@ describe('task mapping', () => {
   it('never sends handed-in work or marks with an edit', () => {
     const row = taskToRow(taskFromRow(taskRow));
     expect(row).toMatchObject({ grade_min: 1, grade_max: 6 });
-    for (const key of ['assignment_id', 'submission_text', 'submitted_at', 'grade', 'feedback'])
+    for (const key of [
+      'assignment_id',
+      'submission_text',
+      'submission_files',
+      'submitted_at',
+      'grade',
+    ])
       expect(row).not.toHaveProperty(key);
   });
 

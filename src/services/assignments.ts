@@ -1,5 +1,5 @@
 /** Assignments: students hand in work, teachers mark it. The database checks every rule. */
-import type { StudentWork, Task } from '@/types';
+import type { StudentWork, SubmittedFile, Task } from '@/types';
 import { supabase } from '@/lib/supabase';
 import { unwrap } from '@/stores/sync';
 import { useTaskStore } from '@/stores/taskStore';
@@ -21,9 +21,20 @@ function change(rpc: string, args: Record<string, unknown>): Promise<Task> {
   });
 }
 
+export interface Work {
+  text: string;
+  link: string;
+  files: Pick<SubmittedFile, 'path' | 'name'>[];
+}
+
+const sendWork = (taskId: string, { text, link, files }: Work, handIn: boolean) =>
+  change('submit_task', { target: taskId, answer: text, url: link, files, hand_in: handIn });
+
 /** Students: hand in work (or replace it, until it's marked). This finishes the task. */
-export const submitWork = (taskId: string, answer: string, url: string) =>
-  change('submit_task', { target: taskId, answer, url });
+export const submitWork = (taskId: string, work: Work) => sendWork(taskId, work, true);
+
+/** Students: keep unfinished work. The teacher can't see it. */
+export const saveDraft = (taskId: string, work: Work) => sendWork(taskId, work, false);
 
 /** Teachers: save marks for several students, all or nothing. */
 export const saveMarks = (taskId: string, marks: Mark[]) =>

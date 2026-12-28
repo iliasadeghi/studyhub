@@ -24,6 +24,9 @@
   --accent-fg: #ffffff;
   --accent-soft: #e7edf8;
   --accent-text: #23479b;
+  /* The bar across the top of a class */
+  --bar: var(--accent);
+  --bar-fg: #ffffff;
 
   --success: #147639;
   --success-soft: #e7f6ec;
@@ -45,7 +48,7 @@
   --c-blue: #3b82f6;
   --c-blue-text: #1d4ed8;
   --c-green: #16a34a;
-  --c-green-text: #15803d;
+  --c-green-text: #13743a;
   --c-purple: #8b5cf6;
   --c-purple-text: #6d28d9;
   --c-amber: #d97706;
@@ -104,6 +107,8 @@
   --accent-fg: #101a30;
   --accent-soft: rgb(157 183 244 / 0.15);
   --accent-text: #aec3f6;
+  --bar: color-mix(in srgb, var(--accent) 24%, #11151b);
+  --bar-fg: #ffffff;
 
   --success: #4ade80;
   --success-soft: rgb(74 222 128 / 0.12);
@@ -181,6 +186,8 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-accent-text: var(--accent-text);
+  --color-bar: var(--bar);
+  --color-bar-fg: var(--bar-fg);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);

@@ -13,7 +13,11 @@ const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage'));
 const TasksPage = lazy(() => import('@/features/tasks/TasksPage'));
 const CalendarPage = lazy(() => import('@/features/calendar/CalendarPage'));
 const ClassesPage = lazy(() => import('@/features/classes/ClassesPage'));
+const ClassLayout = lazy(() => import('@/features/classes/ClassLayout'));
 const ClassDetailPage = lazy(() => import('@/features/classes/ClassDetailPage'));
+const ClassAssignmentPage = lazy(() => import('@/features/classes/ClassAssignmentPage'));
+const ClassNotePage = lazy(() => import('@/features/classes/ClassNotePage'));
+const AssignmentPage = lazy(() => import('@/features/tasks/AssignmentPage'));
 const NotesPage = lazy(() => import('@/features/notes/NotesPage'));
 const PeoplePage = lazy(() => import('@/features/teachers/TeachersPage'));
 const MessagesPage = lazy(() => import('@/features/messages/MessagesPage'));
@@ -82,9 +86,18 @@ export const router = createBrowserRouter(
       children: [
         { index: true, element: member(<DashboardPage />) },
         { path: 'tasks', element: member(<TasksPage />) },
+        { path: 'tasks/:taskId', element: member(<AssignmentPage />) },
         { path: 'calendar', element: member(<CalendarPage />) },
         { path: 'classes', element: member(<ClassesPage />) },
-        { path: 'classes/:classId', element: member(<ClassDetailPage />) },
+        {
+          path: 'classes/:classId',
+          element: member(<ClassLayout />),
+          children: [
+            { index: true, element: <ClassDetailPage /> },
+            { path: 'tasks/:taskId', element: <ClassAssignmentPage /> },
+            { path: 'notes/:noteId', element: <ClassNotePage /> },
+          ],
+        },
         { path: 'notes', element: member(<NotesPage />) },
         { path: 'notes/:noteId', element: member(<NotesPage />) },
         { path: 'people', element: member(<PeoplePage />) },

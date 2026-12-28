@@ -6,7 +6,7 @@ import { useNoteStore } from '@/stores/noteStore';
 import { useProfile } from '@/stores/authStore';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { EmptyState } from '@/components/ui/Misc';
+import { EmptyState, PageHeader } from '@/components/ui/Misc';
 import { groupByUnit } from '@/features/notes/noteUtils';
 import { noteBlockedReason } from '@/stores/schoolStore';
 import { toast } from '@/stores/uiStore';
@@ -26,16 +26,19 @@ export function ClassNotesList({ classId, notes }: { classId: string; notes: Not
       title: 'Untitled note',
       content: '# Untitled note\n\n',
     });
-    navigate(`/notes/${n.id}?edit=1`);
+    navigate(`/classes/${classId}/notes/${n.id}?edit=1`);
   };
 
   return (
     <>
-      <div className="mb-4 flex justify-end">
-        <Button leftIcon={<Plus className="h-4 w-4" />} onClick={create}>
-          New note
-        </Button>
-      </div>
+      <PageHeader
+        title="Notes"
+        actions={
+          <Button leftIcon={<Plus className="h-4 w-4" />} onClick={create}>
+            New note
+          </Button>
+        }
+      />
       {notes.length === 0 ? (
         <EmptyState
           icon={<BookOpenText className="h-8 w-8" />}
@@ -46,12 +49,12 @@ export function ClassNotesList({ classId, notes }: { classId: string; notes: Not
         <div className="space-y-5">
           {groupByUnit(notes).map(([unit, list]) => (
             <section key={unit}>
-              <h3 className="mb-2 text-xs font-bold text-muted">{unit}</h3>
+              <h2 className="mb-2 text-sm font-bold text-muted">{unit}</h2>
               <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {list.map((n) => (
                   <li key={n.id}>
                     <Link
-                      to={`/notes/${n.id}`}
+                      to={`/classes/${classId}/notes/${n.id}`}
                       className="flex items-center gap-3 rounded-md border border-border bg-surface p-3 shadow-soft hover:border-border-strong"
                     >
                       {n.kind === 'teacher' ? (

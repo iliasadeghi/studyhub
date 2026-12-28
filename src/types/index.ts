@@ -45,9 +45,10 @@ export interface Task {
   /** Range of marks, picked by the teacher */
   gradeMin: number;
   gradeMax: number;
-  /** On a student's copy: the work handed in, and its mark */
+  /** On a student's copy: the work (a draft until submittedAt is set), and its mark */
   submissionText: string;
   submissionLink: string;
+  submissionFiles: SubmittedFile[];
   submittedAt: string | null;
   grade: number | null;
   feedback: string;
@@ -57,6 +58,15 @@ export interface Task {
   gradedCount: number;
 }
 
+/** A file in a student's work. */
+export interface SubmittedFile {
+  /** Where it is in storage */
+  path: string;
+  name: string;
+  size: number;
+  type: string;
+}
+
 /** Teacher's view of one student's work on an assignment. */
 export interface StudentWork {
   studentId: string;
@@ -64,6 +74,7 @@ export interface StudentWork {
   avatarColor: SubjectColor;
   text: string;
   link: string;
+  files: SubmittedFile[];
   submittedAt: string | null;
   grade: number | null;
   feedback: string;

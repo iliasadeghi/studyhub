@@ -382,7 +382,123 @@ begin
     raise exception 'FAIL: a student forged a marked copy';
   end if;
   delete from public.tasks where title = 'Forged';
+end $$;
 
+-- ---------- Files and drafts (student two's copy of the essay) ----------
+do $$
+declare
+  t public.tasks;
+  teacher text := '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}';
+  classmate text := '{"sub":"00000000-0000-4000-8000-0000000000a2","role":"authenticated"}';
+  student text := '{"sub":"00000000-0000-4000-8000-0000000000a3","role":"authenticated"}';
+  other_teacher text := '{"sub":"00000000-0000-4000-8000-0000000000a5","role":"authenticated"}';
+  folder text := '00000000-0000-4000-8000-0000000000d2/00000000-0000-4000-8000-0000000000a3/';
+  mine text := folder || '00000000-0000-4000-8000-0000000000f1.pdf';
+  spare text := folder || '00000000-0000-4000-8000-0000000000f2.txt';
+  bad text;
+  n integer;
+begin
+  perform set_config('storage.allow_delete_query', 'true', true); -- what the Storage API does
+  select * into t from public.tasks where assignment_id = '00000000-0000-4000-8000-0000000000d2';
+  insert into storage.objects (bucket_id, name, metadata) values
+    ('submissions', mine, '{"size": 4, "mimetype": "application/pdf"}'),
+    ('submissions', spare, '{"size": 9, "mimetype": "text/plain"}');
+
+  foreach bad in array array[
+    '00000000-0000-4000-8000-0000000000d2/00000000-0000-4000-8000-0000000000a2/00000000-0000-4000-8000-0000000000f3.pdf',
+    '00000000-0000-4000-8000-0000000000d9/00000000-0000-4000-8000-0000000000a3/00000000-0000-4000-8000-0000000000f3.pdf',
+    folder || '../essay.pdf', folder || 'essay.pdf', 'essay.pdf'
+  ] loop
+    begin
+      insert into storage.objects (bucket_id, name) values ('submissions', bad);
+      raise exception 'FAIL: a student added a file at %', bad;
+    exception when insufficient_privilege then null;
+    end;
+  end loop;
+
+  -- Someone else's file, a file that isn't there, and a program can't be part of the work.
+  foreach bad in array array[
+    '[{"path": "00000000-0000-4000-8000-0000000000d2/00000000-0000-4000-8000-0000000000a2/x.pdf", "name": "x.pdf"}]',
+    jsonb_build_array(jsonb_build_object('path', folder || 'missing.pdf', 'name', 'x.pdf'))::text,
+    jsonb_build_array(jsonb_build_object('path', mine, 'name', 'game.EXE'))::text
+  ] loop
+    begin
+      perform public.submit_task(t.id, '', '', bad::jsonb, false);
+      raise exception 'FAIL: the work accepted %', bad;
+    exception when raise_exception then
+      if sqlerrm like 'FAIL:%' then raise; end if;
+    end;
+  end loop;
+
+  -- A draft is saved but not handed in, and the size comes from storage.
+  t := public.submit_task(t.id, 'Half an essay', '',
+    jsonb_build_array(jsonb_build_object('path', mine, 'name', 'My essay.pdf', 'size', 1)), false);
+  if t.submitted_at is not null or t.status <> 'in_progress' or t.submission_text <> 'Half an essay'
+     or t.submission_files -> 0 ->> 'name' <> 'My essay.pdf' or t.submission_files -> 0 ->> 'size' <> '4' then
+    raise exception 'FAIL: saving a draft: %', t;
+  end if;
+  update public.tasks set submission_files = '[{"path": "forged"}]' where id = t.id;
+  if (select submission_files from public.tasks where id = t.id) <> t.submission_files then
+    raise exception 'FAIL: a student edited the file list directly';
+  end if;
+
+  -- Files in the saved work stay; others can go.
+  delete from storage.objects where bucket_id = 'submissions' and name in (mine, spare);
+  get diagnostics n = row_count;
+  if n <> 1 or not exists (select 1 from storage.objects where name = mine) then
+    raise exception 'FAIL: removing files took % of them', n;
+  end if;
+
+  -- Nobody else sees a draft.
+  perform set_config('request.jwt.claims', teacher, true);
+  if exists (select 1 from storage.objects where bucket_id = 'submissions')
+     or exists (select 1 from public.assignment_work('00000000-0000-4000-8000-0000000000d2')
+                where submission_text <> '' or submission_files <> '[]') then
+    raise exception 'FAIL: a teacher saw a draft';
+  end if;
+  begin
+    insert into storage.objects (bucket_id, name) values ('submissions', folder || '00000000-0000-4000-8000-0000000000f4.pdf');
+    raise exception 'FAIL: a teacher added a file to a student''s work';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- Handing in (as a page without files does) keeps the file, and a late draft can't undo it.
+  perform set_config('request.jwt.claims', student, true);
+  t := public.submit_task(t.id, 'Essay', '');
+  if t.submitted_at is null or t.status <> 'done' or jsonb_array_length(t.submission_files) <> 1 then
+    raise exception 'FAIL: handing in with a file: %', t;
+  end if;
+  begin
+    perform public.submit_task(t.id, '', '', '[]', false);
+    raise exception 'FAIL: a draft replaced handed-in work';
+  exception when raise_exception then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  update storage.objects set metadata = '{"size": 5}' where name = mine;
+  get diagnostics n = row_count;
+  if n <> 0 then raise exception 'FAIL: a student swapped a handed-in file'; end if;
+
+  -- Now the class's teacher can open it. Classmates and other teachers still can't.
+  perform set_config('request.jwt.claims', teacher, true);
+  if (select count(*) from storage.objects where bucket_id = 'submissions') <> 1 then
+    raise exception 'FAIL: the teacher can''t open a handed-in file';
+  end if;
+  delete from storage.objects where bucket_id = 'submissions';
+  foreach bad in array array[classmate, other_teacher] loop
+    perform set_config('request.jwt.claims', bad, true);
+    if exists (select 1 from storage.objects where bucket_id = 'submissions') then
+      raise exception 'FAIL: % can open a student''s file', bad;
+    end if;
+    delete from storage.objects where bucket_id = 'submissions';
+  end loop;
+  perform set_config('request.jwt.claims', student, true);
+  if not exists (select 1 from storage.objects where name = mine) then raise exception 'FAIL: someone else removed a file'; end if;
+end $$;
+
+do $$
+declare t public.tasks;
+begin
+  select * into t from public.tasks where assignment_id = '00000000-0000-4000-8000-0000000000d2';
   perform public.submit_task(t.id, 'First try', '');
   t := public.submit_task(t.id, 'My essay', 'https://example.test/essay');
   if t.status <> 'done' or t.submitted_at is null or t.submission_text <> 'My essay' then raise exception 'FAIL: handing in: %', t; end if;
@@ -459,6 +575,12 @@ begin
     raise exception 'FAIL: marked work was changed';
   exception when raise_exception then
     if sqlerrm like 'FAIL:%' then raise; end if;
+  end;
+  begin
+    insert into storage.objects (bucket_id, name) values ('submissions',
+      '00000000-0000-4000-8000-0000000000d2/00000000-0000-4000-8000-0000000000a3/00000000-0000-4000-8000-0000000000f5.pdf');
+    raise exception 'FAIL: a file was added to marked work';
+  exception when insufficient_privilege then null;
   end;
   -- Leaving keeps marked work and drops the rest; coming back restores the link.
   delete from public.class_members where class_id = '00000000-0000-4000-8000-0000000000c1' and student_id = auth.uid();

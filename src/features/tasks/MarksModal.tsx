@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Avatar, EmptyState, Skeleton } from '@/components/ui/Misc';
 import { Input } from '@/components/ui/Field';
-import { HandedInWork } from './AssignmentModal';
+import { HandedInWork } from './HandedInWork';
 
 interface Draft {
   grade: string;
@@ -172,7 +172,7 @@ function MarksForm({
                   </span>
                 </div>
               </div>
-              {w.submittedAt && <HandedInWork text={w.text} link={w.link} />}
+              {w.submittedAt && <HandedInWork text={w.text} link={w.link} files={w.files} />}
               <Input
                 value={drafts[w.studentId].feedback}
                 onChange={(e) => edit(w.studentId, { feedback: e.target.value })}

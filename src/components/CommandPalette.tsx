@@ -12,6 +12,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useUIStore } from '@/stores/uiStore';
+import { useOpenTask } from '@/features/tasks/useOpenTask';
 import { useTaskStore } from '@/stores/taskStore';
 import { useNoteStore } from '@/stores/noteStore';
 import { useTeacherStore } from '@/stores/teacherStore';
@@ -43,6 +44,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
   const teachers = useTeacherStore((s) => s.teachers);
   const classes = useClassStore((s) => s.classes);
   const ui = useUIStore.getState();
+  const openTask = useOpenTask();
   const role = useAuthStore((s) => s.profile?.role);
 
   const commands = useMemo<Command[]>(() => {
@@ -98,7 +100,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
           label: t.title,
           hint: formatDue(t.dueAt),
           icon: <CheckSquare className={ic} />,
-          run: () => ui.openTaskForm(t),
+          run: () => openTask(t),
           keywords: t.description,
         })),
       ...notes.map((n) => ({
@@ -129,7 +131,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
         keywords: t.subjects.join(' '),
       })),
     ];
-  }, [tasks, notes, classes, teachers, navigate, ui, role]);
+  }, [tasks, notes, classes, teachers, navigate, ui, role, openTask]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

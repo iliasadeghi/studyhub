@@ -8,6 +8,10 @@ export function groupByUnit(notes: Note[]): [string, Note[]][] {
   return [...map.entries()].sort(([a], [b]) => b.localeCompare(a, undefined, { numeric: true }));
 }
 
+/** Notes opened from a class stay in that class. */
+export const notesPath = (classId: string, inClass?: boolean) =>
+  inClass ? `/classes/${classId}/notes` : '/notes';
+
 export interface TocEntry {
   id: string;
   text: string;

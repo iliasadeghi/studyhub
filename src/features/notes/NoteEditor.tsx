@@ -12,11 +12,21 @@ import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Tabs } from '@/components/ui/Tabs';
 import { cn } from '@/utils/cn';
 import { Markdown } from './Markdown';
+import { notesPath } from './noteUtils';
 
 type Pane = 'write' | 'preview';
 
 /** Markdown editor with live preview; autosaves after a short pause. */
-export function NoteEditor({ note, classes }: { note: Note; classes: ClassItem[] }) {
+export function NoteEditor({
+  note,
+  classes,
+  inClass,
+}: {
+  note: Note;
+  classes: ClassItem[];
+  /** Shown on the class page instead of the notes page */
+  inClass?: boolean;
+}) {
   const navigate = useNavigate();
   const updateNote = useNoteStore((s) => s.updateNote);
   const teacher = useProfile().role === 'teacher';
@@ -47,7 +57,7 @@ export function NoteEditor({ note, classes }: { note: Note; classes: ClassItem[]
 
   const done = () => {
     updateNote(note.id, draft);
-    navigate(`/notes/${note.id}`);
+    navigate(`${notesPath(draft.classId, inClass)}/${note.id}`);
   };
 
   return (

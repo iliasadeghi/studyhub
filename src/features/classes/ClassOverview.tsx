@@ -11,12 +11,11 @@ interface Props {
   tasks: Task[];
   notes: Note[];
   now: Date;
-  onTab: (t: 'tasks' | 'notes') => void;
 }
 
 const more = 'text-sm font-semibold text-accent-text hover:underline';
 
-export function ClassOverview({ cls, tasks, notes, now, onTab }: Props) {
+export function ClassOverview({ cls, tasks, notes, now }: Props) {
   const open = tasks.filter((t) => t.status !== 'done');
   const done = tasks.length - open.length;
   const isTeacher = useIsTeacher();
@@ -47,9 +46,9 @@ export function ClassOverview({ cls, tasks, notes, now, onTab }: Props) {
           <CardHeader
             title="Up next"
             action={
-              <button type="button" onClick={() => onTab('tasks')} className={more}>
+              <Link to="?tab=tasks" className={more}>
                 All tasks
-              </button>
+              </Link>
             }
           />
           {next.length === 0 ? (
@@ -72,9 +71,9 @@ export function ClassOverview({ cls, tasks, notes, now, onTab }: Props) {
           <CardHeader
             title="Latest notes"
             action={
-              <button type="button" onClick={() => onTab('notes')} className={more}>
+              <Link to="?tab=notes" className={more}>
                 All notes
-              </button>
+              </Link>
             }
           />
           {recentNotes.length === 0 ? (
@@ -83,7 +82,7 @@ export function ClassOverview({ cls, tasks, notes, now, onTab }: Props) {
             <ul className="space-y-3">
               {recentNotes.map((n) => (
                 <li key={n.id}>
-                  <Link to={`/notes/${n.id}`} className="group block rounded-sm">
+                  <Link to={`/classes/${cls.id}/notes/${n.id}`} className="group block rounded-sm">
                     <span className="block font-medium group-hover:underline">{n.title}</span>
                     <span className="block text-sm text-muted">{n.unit}</span>
                   </Link>

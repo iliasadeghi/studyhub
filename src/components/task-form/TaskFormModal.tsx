@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { TASK_TYPES, STATUS_META, STATUS_ORDER, PRIORITY_META } from '@/features/tasks/taskMeta';
 import { useTaskActions } from '@/features/tasks/useTaskActions';
-import { AssignmentModal } from '@/features/tasks/AssignmentModal';
 import { ChoiceChips } from './ChoiceChips';
 import { LinkEditor, SubtaskEditor } from './ListEditors';
 
@@ -311,9 +310,6 @@ export function TaskFormModal() {
     setLastOpen(open);
     if (open) setInitial(task ?? makeTask({ title: '', ...defaults }));
   }
-
-  if (initial?.assignmentId)
-    return <AssignmentModal key={initial.id} taskId={initial.id} open={open} onClose={close} />;
 
   return (
     <Modal
