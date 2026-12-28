@@ -127,7 +127,7 @@ export default function ClassDetailPage() {
         </div>
       </div>
       <header
-        className="relative mb-6 flex min-h-32 items-end overflow-hidden rounded-xl border border-border p-5 sm:min-h-40 sm:p-6"
+        className="relative mb-6 flex min-h-32 items-end overflow-hidden rounded-xl p-5 sm:min-h-40 sm:p-6"
         style={artBackground(cls.color)}
       >
         <SubjectArt
@@ -135,18 +135,20 @@ export default function ClassDetailPage() {
           className="absolute top-0 right-0 hidden h-full w-[50%] max-w-md py-3 pr-4 sm:block"
         />
         <div className="relative min-w-0 sm:max-w-[55%]">
-          <p className="text-sm font-bold" style={{ color: v.text }}>
-            {cls.subject}
-          </p>
+          {cls.subject !== cls.name && (
+            <p className="text-sm font-semibold" style={{ color: v.text }}>
+              {cls.subject}
+            </p>
+          )}
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{cls.name}</h1>
           <p className="mt-1 text-sm text-muted">
-            {teacherName} · {cls.room || 'No room'} · {scheduleLabel(cls)}
+            {[teacherName, cls.room, scheduleLabel(cls)].filter(Boolean).join(', ')}
           </p>
           {isTeacher && (
             <button
               type="button"
               onClick={() => void copyCode()}
-              className="mt-3 inline-flex items-center gap-2 rounded-md border border-border bg-surface/90 px-3 py-1.5 text-sm font-semibold shadow-soft hover:bg-surface"
+              className="mt-3 inline-flex items-center gap-2 rounded-md border border-border bg-surface/90 px-3 py-1.5 text-sm font-semibold hover:bg-surface"
               aria-label={`Copy join code ${cls.joinCode}`}
             >
               Join code <span className="font-mono tracking-widest">{cls.joinCode}</span>

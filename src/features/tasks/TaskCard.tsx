@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import {
   AlarmClock,
   Award,
-  Clock,
   Link2,
   ListChecks,
   MoreHorizontal,
@@ -29,7 +28,8 @@ import { useTaskActions } from './useTaskActions';
 interface TaskCardProps {
   task: Task;
   classItem?: ClassItem;
-  variant?: 'row' | 'card';
+  /** list = a plain line, row = a box to drag, card = a narrow box to drag */
+  variant?: 'list' | 'row' | 'card';
   now?: Date;
   dragging?: boolean;
 }
@@ -49,7 +49,6 @@ export const TaskCard = memo(function TaskCard({
   const done = task.status === 'done';
   // A passed due date is the students' problem, not the teacher's.
   const overdue = !isTeacher && isOverdue(task, now);
-  const TypeIcon = TYPE_META[task.type].icon;
   const subDone = task.subtasks.filter((s) => s.done).length;
   const color = classItem ? subjectVars(classItem.color).solid : undefined;
 
@@ -84,24 +83,17 @@ export const TaskCard = memo(function TaskCard({
       layout="position"
       aria-label={task.title}
       className={cn(
-        'group relative flex gap-3 rounded-md border bg-surface transition-[box-shadow,border-color] duration-150',
-        variant === 'row' ? 'items-start px-3 py-3 sm:px-4' : 'flex-col p-3',
+        'group relative flex gap-3',
+        variant === 'card' ? 'flex-col p-3' : 'items-start py-3.5',
+        variant === 'row' && 'px-3 sm:px-4',
         // The marks button needs its own line on a phone.
-        variant === 'row' && isTeacher && 'max-sm:flex-col max-sm:items-stretch',
-        overdue ? 'border-danger/40' : 'border-border hover:border-border-strong',
-        dragging ? 'shadow-pop ring-2 ring-accent' : 'shadow-soft hover:shadow-card',
+        variant !== 'card' && isTeacher && 'max-sm:flex-col max-sm:items-stretch',
+        variant !== 'list' && 'rounded-md border bg-surface transition-colors duration-150',
+        variant !== 'list' &&
+          (overdue ? 'border-danger/40' : 'border-border hover:border-border-strong'),
+        dragging && 'shadow-pop ring-2 ring-accent',
       )}
     >
-      {color && (
-        <span
-          aria-hidden
-          className={cn(
-            'absolute rounded-full',
-            variant === 'row' ? 'top-3 bottom-3 left-0 w-[3px]' : 'top-0 right-3 left-3 h-[3px]',
-          )}
-          style={{ background: color }}
-        />
-      )}
       <div
         className={cn(
           'flex gap-3',
@@ -122,38 +114,35 @@ export const TaskCard = memo(function TaskCard({
           <button
             type="button"
             onClick={() => openTaskForm(task)}
-            onPointerDown={(e) => variant === 'row' && e.stopPropagation()}
+            onPointerDown={(e) => variant !== 'card' && e.stopPropagation()}
             className={cn(
-              'block max-w-full text-left text-sm leading-snug font-semibold hover:text-accent-text',
+              'block max-w-full text-left leading-snug font-medium hover:text-accent-text hover:underline',
               done && !isTeacher && 'text-muted line-through decoration-2',
             )}
           >
             {task.title}
           </button>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
-            {classItem && <SubjectTag color={classItem.color}>{classItem.name}</SubjectTag>}
-            <span className="inline-flex items-center gap-1">
-              <TypeIcon className="h-3.5 w-3.5" aria-hidden />
-              {TYPE_META[task.type].label}
-            </span>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             <span
               className={cn(
                 'inline-flex items-center gap-1',
-                overdue && 'font-semibold text-danger-text',
+                overdue ? 'font-semibold text-danger-text' : 'text-fg',
               )}
             >
-              {overdue ? (
-                <AlarmClock className="h-3.5 w-3.5" aria-hidden />
-              ) : (
-                <Clock className="h-3.5 w-3.5" aria-hidden />
-              )}
+              {overdue && <AlarmClock className="h-3.5 w-3.5" aria-hidden />}
               {overdue && <span className="sr-only">Overdue:</span>}
               {formatDue(task.dueAt, now)}
             </span>
-            <span className="hidden sm:inline">~{formatMinutes(task.estimatedMinutes)}</span>
+            {classItem && (
+              <SubjectTag color={classItem.color} className="font-normal text-muted">
+                {classItem.name}
+              </SubjectTag>
+            )}
+            <span>{TYPE_META[task.type].label}</span>
+            <span className="hidden sm:inline">about {formatMinutes(task.estimatedMinutes)}</span>
             {isTeacher && task.classId && (
               <span>
-                {task.submittedCount} of {task.assignedCount} handed in · {task.gradedCount} marked
+                {task.submittedCount} of {task.assignedCount} handed in, {task.gradedCount} marked
               </span>
             )}
             {isTeacher && !task.classId && <span>Not assigned to a class yet</span>}
@@ -180,7 +169,7 @@ export const TaskCard = memo(function TaskCard({
       </div>
       <div
         className={cn(
-          'flex shrink-0 items-center gap-1',
+          'flex shrink-0 items-center gap-3',
           variant === 'card' && 'justify-between',
           variant === 'card' && !isTeacher && 'pl-[34px]',
         )}

@@ -22,13 +22,13 @@ export function MobileNav() {
   const moreActive = secondary.some((i) => location.pathname.startsWith(i.to));
 
   const tab =
-    'flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold transition-colors';
+    'flex flex-1 flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-colors';
 
   return (
     <>
       <nav
         aria-label="Main navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-safe backdrop-blur-md md:hidden print:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-safe md:hidden print:hidden"
       >
         <div className="flex h-16 items-stretch">
           {primary.map((item) => {
@@ -50,7 +50,7 @@ export function MobileNav() {
                     >
                       <Icon className="h-5 w-5" aria-hidden />
                       {item.to === '/messages' && unread > 0 && (
-                        <span className="absolute -top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-fg">
+                        <span className="absolute -top-1 right-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-xs font-bold text-accent-fg">
                           {unread}
                           <span className="sr-only"> unread</span>
                         </span>

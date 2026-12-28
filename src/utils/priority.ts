@@ -71,8 +71,9 @@ export function computePriority(task: PriorityInput, now: Date = new Date()): Pr
   else if (hoursLeft <= 14 * 24) reasons.push(`Due in ${Math.ceil(hoursLeft / 24)} days`);
   else reasons.push('Due date is far away');
   reasons.push(`${capitalize(task.importance)} importance`);
-  if (type >= 14) reasons.push(`${capitalize(task.type)}s weigh heavily`);
-  if (task.estimatedMinutes >= 60) reasons.push('Takes over an hour');
+  if (type >= 14)
+    reasons.push(`${task.type === 'quiz' ? 'Quizzes' : `${capitalize(task.type)}s`} count more`);
+  if (task.estimatedMinutes >= 60) reasons.push('Takes an hour or more');
 
   return { score, level: levelFromScore(score), reasons };
 }

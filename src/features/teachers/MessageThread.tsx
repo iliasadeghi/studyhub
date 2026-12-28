@@ -99,7 +99,7 @@ export function MessageThread({
                 <span className="sr-only">{mine ? 'You' : teacher.name}: </span>
                 {m.body}
               </div>
-              <span className="mt-1 flex items-center gap-1 px-1 text-[11px] text-muted">
+              <span className="mt-1 flex items-center gap-1 px-1 text-xs text-muted">
                 {format(d, 'h:mm a')}
                 {isLastMine && (
                   <span className="inline-flex items-center gap-0.5">

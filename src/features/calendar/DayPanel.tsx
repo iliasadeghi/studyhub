@@ -61,7 +61,7 @@ export function DayPanel({ day, items, now }: { day: Date; items: CalendarItem[]
     <Card className="lg:sticky lg:top-20">
       <div className="mb-4 flex items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-bold tracking-wide text-accent-text uppercase">
+          <p className="text-xs font-bold text-accent-text">
             {isSameDay(day, now) ? 'Today' : format(day, 'EEEE')}
           </p>
           <h2 className="text-lg font-extrabold">{format(day, 'MMMM d, yyyy')}</h2>
@@ -131,7 +131,7 @@ export function DayPanel({ day, items, now }: { day: Date; items: CalendarItem[]
 
       {tasks.length > 0 && (
         <section aria-label="Tasks due" className="mb-4">
-          <h3 className="mb-1 text-xs font-bold tracking-wide text-muted uppercase">Due</h3>
+          <h3 className="mb-1 text-xs font-bold text-muted">Due</h3>
           <ul className="-mx-1">
             {tasks.map((t) => (
               <MiniTaskRow
@@ -147,7 +147,7 @@ export function DayPanel({ day, items, now }: { day: Date; items: CalendarItem[]
 
       {study.length > 0 && (
         <section aria-label="Suggested study blocks">
-          <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wide text-muted uppercase">
+          <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-muted">
             <Sparkles className="h-3.5 w-3.5 text-accent-text" aria-hidden /> Suggested study plan
           </h3>
           <ul className="space-y-2">

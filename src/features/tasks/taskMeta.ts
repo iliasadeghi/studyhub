@@ -58,12 +58,12 @@ export function checkboxLabel(task: Task): string {
 
 export const PRIORITY_META: Record<
   PriorityLevel,
-  { label: string; tone: 'danger' | 'orange' | 'warning' | 'neutral'; rank: number }
+  { label: string; tone: 'danger' | 'orange' | 'warning' | 'neutral'; text: string; rank: number }
 > = {
-  critical: { label: 'Critical', tone: 'danger', rank: 4 },
-  high: { label: 'High', tone: 'orange', rank: 3 },
-  medium: { label: 'Medium', tone: 'warning', rank: 2 },
-  low: { label: 'Low', tone: 'neutral', rank: 1 },
+  critical: { label: 'Critical', tone: 'danger', text: 'font-semibold text-danger-text', rank: 4 },
+  high: { label: 'High', tone: 'orange', text: 'font-semibold text-orange', rank: 3 },
+  medium: { label: 'Medium', tone: 'warning', text: 'text-muted', rank: 2 },
+  low: { label: 'Low', tone: 'neutral', text: 'text-muted', rank: 1 },
 };
 
 export const QUADRANT_META: Record<
@@ -85,7 +85,7 @@ export const QUADRANT_META: Record<
   delegate: {
     title: 'Quick wins',
     subtitle: 'Urgent, less important',
-    hint: 'Knock out fast, or ask for help.',
+    hint: 'Finish these quickly, or ask for help.',
     tone: 'var(--warning)',
   },
   eliminate: {

@@ -46,7 +46,7 @@ export function ClassNotesList({ classId, notes }: { classId: string; notes: Not
         <div className="space-y-5">
           {groupByUnit(notes).map(([unit, list]) => (
             <section key={unit}>
-              <h3 className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">{unit}</h3>
+              <h3 className="mb-2 text-xs font-bold text-muted">{unit}</h3>
               <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {list.map((n) => (
                   <li key={n.id}>

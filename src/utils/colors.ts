@@ -23,9 +23,9 @@ export const SUBJECT_COLOR_LABELS: Record<SubjectColor, string> = {
 };
 
 export const ACCENTS: { id: AccentColor; label: string; swatch: string }[] = [
-  { id: 'indigo', label: 'Indigo', swatch: '#5B5BD6' },
+  { id: 'indigo', label: 'Ink blue', swatch: '#23479B' },
   { id: 'teal', label: 'Teal', swatch: '#0E8577' },
-  { id: 'rose', label: 'Rose', swatch: '#D93F4C' },
+  { id: 'rose', label: 'Rose', swatch: '#cf3543' },
   { id: 'amber', label: 'Amber', swatch: '#B45309' },
   { id: 'sky', label: 'Sky', swatch: '#0277B6' },
 ];

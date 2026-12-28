@@ -66,7 +66,7 @@ export function CalendarChip({
       }}
       aria-label={label}
       className={cn(
-        'block w-full touch-manipulation rounded-[6px] px-1.5 py-0.5 text-left text-[11px] leading-4 font-semibold transition-opacity',
+        'block w-full touch-manipulation rounded-[6px] px-1.5 py-0.5 text-left text-xs leading-4 font-semibold transition-opacity',
         item.kind === 'study' && 'border border-dashed bg-transparent',
         item.kind === 'event' && 'ring-1 ring-current/20 ring-inset',
         isDragging && 'opacity-40',

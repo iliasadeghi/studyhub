@@ -1,14 +1,17 @@
 import { useEffect, type ReactNode } from 'react';
-import { CalendarDays, CheckSquare, MessageCircle, ShieldCheck } from 'lucide-react';
+import type { ClassItem } from '@/types';
 import { Logo } from '@/layouts/Logo';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { useSchoolName, useSchoolStore } from '@/stores/schoolStore';
+import { useSchoolStore } from '@/stores/schoolStore';
+import { subjectVars } from '@/utils/colors';
+import { SubjectArt } from '@/features/classes/art/SubjectArt';
 
-const FEATURES = [
-  { icon: CheckSquare, text: 'Know exactly what to do first with smart priorities' },
-  { icon: CalendarDays, text: 'Plan your week and get study plans before tests' },
-  { icon: MessageCircle, text: 'Message your teachers in real time' },
-  { icon: ShieldCheck, text: 'Your data is private to your account' },
+/** The app's own class drawings, as a school-poster grid. */
+const SUBJECTS: Pick<ClassItem, 'name' | 'subject' | 'color'>[] = [
+  { name: 'Chemistry', subject: 'Chemistry', color: 'green' },
+  { name: 'Algebra', subject: 'Math', color: 'blue' },
+  { name: 'History', subject: 'History', color: 'amber' },
+  { name: 'English', subject: 'English', color: 'rose' },
 ];
 
 export function AuthLayout({
@@ -22,47 +25,26 @@ export function AuthLayout({
   children: ReactNode;
   footer?: ReactNode;
 }) {
-  const schoolName = useSchoolName();
   const loadPublic = useSchoolStore((s) => s.loadPublic);
   useEffect(() => {
     if (isSupabaseConfigured) void loadPublic();
   }, [loadPublic]);
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      <aside
-        className="relative hidden overflow-clip p-12 text-white lg:flex lg:flex-col lg:justify-between"
-        style={{ background: 'linear-gradient(140deg, #4547c9 0%, #5b5bd6 45%, #0e8577 140%)' }}
-      >
-        <div
-          aria-hidden
-          className="absolute -top-32 -right-24 h-96 w-96 rounded-full bg-white/10 blur-2xl"
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-40 -left-24 h-[28rem] w-[28rem] rounded-full bg-white/10 blur-3xl"
-        />
-        <div className="relative flex items-center gap-2.5 text-lg font-extrabold">
-          <span className="grid h-9 w-9 place-items-center rounded-md bg-white/15">🎓</span>{' '}
-          {schoolName}
+      <aside className="hidden bg-surface-2 lg:grid lg:grid-rows-[1fr_auto]">
+        <div className="flex flex-col justify-between gap-10 p-12">
+          <Logo />
+          <p className="max-w-[17ch] text-5xl leading-[1.1] font-bold text-balance">
+            See what to do first, hand it in, get your marks.
+          </p>
         </div>
-        <div className="relative max-w-md">
-          <h2 className="text-4xl leading-tight font-extrabold tracking-tight">
-            Your classes, tasks and teachers, in one calm place.
-          </h2>
-          <ul className="mt-8 space-y-4">
-            {FEATURES.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-white/90">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-white/15">
-                  <Icon className="h-5 w-5" aria-hidden />
-                </span>
-                {text}
-              </li>
-            ))}
-          </ul>
+        <div aria-hidden className="grid grid-cols-2">
+          {SUBJECTS.map((c) => (
+            <div key={c.name} style={{ background: subjectVars(c.color).soft }}>
+              <SubjectArt cls={c} className="h-[25vh] w-full p-5" />
+            </div>
+          ))}
         </div>
-        <p className="relative text-sm text-white/70">
-          Built for high school students and teachers.
-        </p>
       </aside>
 
       <main className="flex flex-col items-center justify-center px-4 py-10 sm:px-8">

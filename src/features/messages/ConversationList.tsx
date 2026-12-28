@@ -60,7 +60,7 @@ export function ConversationList() {
               {contact.name}
             </span>
             {last && (
-              <span className="shrink-0 text-[11px] text-muted">
+              <span className="shrink-0 text-xs text-muted">
                 {formatDistanceToNowStrict(new Date(last.sentAt), { addSuffix: false })}
               </span>
             )}
@@ -76,7 +76,7 @@ export function ConversationList() {
           </p>
         </div>
         {unread > 0 && (
-          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-accent-fg">
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-xs font-bold text-accent-fg">
             {unread}
             <span className="sr-only"> unread</span>
           </span>
@@ -114,9 +114,7 @@ export function ConversationList() {
         {active.length > 0 && <ul className="space-y-0.5">{active.map(item)}</ul>}
         {others.length > 0 && (
           <>
-            <p className="px-3 pt-4 pb-1 text-[11px] font-bold tracking-wide text-subtle uppercase">
-              Start a conversation
-            </p>
+            <p className="px-3 pt-4 pb-1 text-xs font-bold text-subtle">Start a conversation</p>
             <ul className="space-y-0.5">{others.map(item)}</ul>
           </>
         )}

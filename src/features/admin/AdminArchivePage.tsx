@@ -47,7 +47,6 @@ export default function AdminArchivePage() {
             <CardHeader
               title="Classes"
               subtitle={pluralize(data.classes.length, 'archived class', 'archived classes')}
-              icon={<Archive className="h-4 w-4" aria-hidden />}
             />
             {data.classes.length === 0 ? (
               <EmptyState
@@ -96,7 +95,6 @@ export default function AdminArchivePage() {
             <CardHeader
               title="Accounts"
               subtitle={pluralize(data.users.length, 'archived account')}
-              icon={<Archive className="h-4 w-4" aria-hidden />}
             />
             {data.users.length === 0 ? (
               <EmptyState

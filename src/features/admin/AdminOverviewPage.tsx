@@ -1,14 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Activity,
-  BookOpen,
-  GraduationCap,
-  Hourglass,
-  MessageCircle,
-  ScrollText,
-  UserPlus,
-  Users,
-} from 'lucide-react';
+import { Hourglass, Users } from 'lucide-react';
 import { adminService } from '@/services/admin';
 import { useProfile } from '@/stores/authStore';
 import { useSchoolName } from '@/stores/schoolStore';
@@ -52,59 +43,39 @@ export default function AdminOverviewPage() {
         <ListSkeleton rows={5} />
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 items-start gap-x-8 gap-y-6 lg:grid-cols-4">
             <StatCard
               label="Students"
               value={data.stats.students}
-              icon={<Users className="h-5 w-5" aria-hidden />}
               onClick={() => navigate('/admin/users?role=student')}
             />
             <StatCard
               label="Teachers"
               value={data.stats.teachers}
-              icon={<BookOpen className="h-5 w-5" aria-hidden />}
-              tone="info"
               onClick={() => navigate('/admin/users?role=teacher')}
             />
             <StatCard
               label="Awaiting approval"
               value={data.stats.pending}
-              icon={<Hourglass className="h-5 w-5" aria-hidden />}
-              tone="warning"
               onClick={() => navigate('/admin/users?status=pending')}
             />
             <StatCard
               label="Classes"
               value={data.stats.classes}
               hint={`${data.stats.archived_classes} archived`}
-              icon={<GraduationCap className="h-5 w-5" aria-hidden />}
-              tone="success"
               onClick={() => navigate('/admin/classes')}
             />
-            <StatCard
-              label="Signed in this week"
-              value={data.stats.active_week}
-              icon={<Activity className="h-5 w-5" aria-hidden />}
-              tone="success"
-            />
-            <StatCard
-              label="New this week"
-              value={data.stats.signups_week}
-              icon={<UserPlus className="h-5 w-5" aria-hidden />}
-              tone="info"
-            />
+            <StatCard label="Signed in this week" value={data.stats.active_week} />
+            <StatCard label="New this week" value={data.stats.signups_week} />
             <StatCard
               label="Messages this week"
               value={data.stats.messages_week}
-              icon={<MessageCircle className="h-5 w-5" aria-hidden />}
               onClick={() => navigate('/admin/moderation')}
             />
             <StatCard
               label="Suspended"
               value={data.stats.suspended}
               hint={`${data.stats.archived_users} archived`}
-              icon={<Users className="h-5 w-5" aria-hidden />}
-              tone="danger"
               onClick={() => navigate('/admin/users?status=suspended')}
             />
           </div>
@@ -113,7 +84,6 @@ export default function AdminOverviewPage() {
             <Card>
               <CardHeader
                 title="Teachers awaiting approval"
-                icon={<Hourglass className="h-4 w-4" aria-hidden />}
                 subtitle="New teachers can't create classes until you approve them."
               />
               {pending.length === 0 ? (
@@ -157,7 +127,6 @@ export default function AdminOverviewPage() {
             <Card>
               <CardHeader
                 title="Recent sign-ups"
-                icon={<UserPlus className="h-4 w-4" aria-hidden />}
                 action={
                   <Link
                     to="/admin/users"
@@ -196,7 +165,6 @@ export default function AdminOverviewPage() {
           <Card>
             <CardHeader
               title="Latest admin activity"
-              icon={<ScrollText className="h-4 w-4" aria-hidden />}
               action={
                 <Link
                   to="/admin/audit"

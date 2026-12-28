@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
 import { Skeleton } from '@/components/ui/Misc';
-import { cn } from '@/utils/cn';
 
 export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
@@ -39,44 +38,26 @@ export function StatCard({
   label,
   value,
   hint,
-  icon,
-  tone = 'accent',
   onClick,
 }: {
   label: string;
   value: number | string;
   hint?: string;
-  icon: ReactNode;
-  tone?: 'accent' | 'warning' | 'success' | 'info' | 'danger';
   onClick?: () => void;
 }) {
-  const tones = {
-    accent: 'bg-accent-soft text-accent-text',
-    warning: 'bg-warning-soft text-warning',
-    success: 'bg-success-soft text-success',
-    info: 'bg-info-soft text-info',
-    danger: 'bg-danger-soft text-danger-text',
-  };
   const body = (
     <>
-      <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-md', tones[tone])}>
-        {icon}
-      </span>
-      <div className="min-w-0 text-left">
-        <p className="text-2xl font-extrabold tabular-nums">{value}</p>
-        <p className="truncate text-sm font-semibold">{label}</p>
-        {hint && <p className="truncate text-xs text-muted">{hint}</p>}
-      </div>
+      <span className="block text-sm text-muted">{label}</span>
+      <span className="block text-2xl font-bold tabular-nums">{value}</span>
+      {hint && <span className="block text-sm text-muted">{hint}</span>}
     </>
   );
   return onClick ? (
-    <Card interactive className="p-0">
-      <button type="button" onClick={onClick} className="flex w-full items-center gap-3 p-4">
-        {body}
-      </button>
-    </Card>
+    <button type="button" onClick={onClick} className="group rounded-md text-left hover:underline">
+      {body}
+    </button>
   ) : (
-    <Card className="flex items-center gap-3 p-4">{body}</Card>
+    <div>{body}</div>
   );
 }
 

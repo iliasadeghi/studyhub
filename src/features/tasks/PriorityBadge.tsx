@@ -1,7 +1,7 @@
 import { Flame } from 'lucide-react';
 import type { Task } from '@/types';
 import { computePriority } from '@/utils/priority';
-import { Badge } from '@/components/ui/Badge';
+import { cn } from '@/utils/cn';
 import { Tooltip } from '@/components/ui/Misc';
 import { PRIORITY_META } from './taskMeta';
 
@@ -22,14 +22,16 @@ export function PriorityBadge({ task, now }: { task: Task; now?: Date }) {
         </span>
       }
     >
-      <Badge
-        tone={meta.tone}
+      <span
+        // Focusable so the reasons also open from the keyboard.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         aria-label={`${meta.label} priority, score ${score}. ${reasons.join(', ')}`}
-        icon={level === 'critical' ? <Flame className="h-3 w-3" aria-hidden /> : undefined}
+        className={cn('inline-flex items-center gap-1 text-sm whitespace-nowrap', meta.text)}
       >
+        {level === 'critical' && <Flame className="h-3.5 w-3.5" aria-hidden />}
         {meta.label}
-      </Badge>
+      </span>
     </Tooltip>
   );
 }

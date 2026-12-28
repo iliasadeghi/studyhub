@@ -7,7 +7,7 @@ export function Logo({ compact, className }: { compact?: boolean; className?: st
   const custom = school !== 'StudyHub';
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-2.5', className)}>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-accent text-accent-fg shadow-soft">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-accent text-accent-fg">
         <GraduationCap className="h-5 w-5" aria-hidden />
       </span>
       {!compact && (
@@ -15,11 +15,7 @@ export function Logo({ compact, className }: { compact?: boolean; className?: st
           <span className="truncate text-lg font-extrabold tracking-tight">
             {custom ? school : 'StudyHub'}
           </span>
-          {custom && (
-            <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">
-              StudyHub
-            </span>
-          )}
+          {custom && <span className="text-xs font-semibold text-muted">StudyHub</span>}
         </span>
       )}
     </span>
