@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import type { Note, Task } from '@/types';
 import { isOverdue } from '@/utils/dates';
 import { groupByUnit } from '@/features/notes/noteUtils';
+import { TASK_TYPES } from '@/features/tasks/taskMeta';
 
 export interface IndexItem {
   id: string;
@@ -56,31 +57,36 @@ export function buildClassIndex(input: Input): IndexSection[] {
     meta: t.grade === null ? format(new Date(t.dueAt), 'MMM d') : `${t.grade}/${t.gradeMax}`,
     late: !isTeacher && isOverdue(t, now),
   });
-  const group = (id: string, title: string, test: (t: Task) => boolean) =>
-    section(id, title, assigned.filter(test).map(toItem));
-
-  const groups = isTeacher
+  const states: [id: string, title: string, test: (t: Task) => boolean][] = isTeacher
     ? [
-        group('to-mark', 'To mark', (t) => t.status === 'in_progress'),
-        group('waiting', 'Waiting for work', (t) => t.status === 'todo'),
-        group('all-marked', 'All marked', (t) => t.status === 'done'),
+        ['to-mark', 'To mark', (t) => t.status === 'in_progress'],
+        ['waiting', 'Waiting for work', (t) => t.status === 'todo'],
+        ['all-marked', 'All marked', (t) => t.status === 'done'],
       ]
     : [
-        group('to-hand-in', 'To hand in', (t) => t.grade === null && !t.submittedAt),
-        group('handed-in', 'Handed in', (t) => t.grade === null && !!t.submittedAt),
-        group('marked', 'Marked', (t) => t.grade !== null),
+        ['to-hand-in', 'To hand in', (t) => t.grade === null && !t.submittedAt],
+        ['handed-in', 'Handed in', (t) => t.grade === null && !!t.submittedAt],
+        ['marked', 'Marked', (t) => t.grade !== null],
       ];
+
+  // Assignments, tests, quizzes… each have their own section, once there is one.
+  const work = TASK_TYPES.map(({ id: type, plural }) => ({
+    ...section(type, plural),
+    groups: states
+      .map(([id, title, test]) =>
+        section(id, title, assigned.filter((t) => t.type === type && test(t)).map(toItem)),
+      )
+      .filter((g) => g.items.length > 0),
+  })).filter((s) => s.groups.length > 0);
 
   return [
     section('info', 'Class information', [
       { id: 'overview', label: 'Overview', to: base },
       { id: 'people', label: people, to: `${base}?tab=teacher` },
     ]),
-    {
-      ...section('assignments', 'Assignments'),
-      groups: groups.filter((g) => g.items.length > 0),
-      empty: 'No assignments yet',
-    },
+    ...(work.length > 0
+      ? work
+      : [{ ...section('homework', 'Assignments'), empty: 'No assignments yet' }]),
     ...(own.length > 0 ? [section('own-tasks', 'My own tasks', own.map(toItem))] : []),
     {
       ...section('notes', 'Notes'),

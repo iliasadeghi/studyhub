@@ -31,7 +31,7 @@ describe('class contents list', () => {
 
   it('groups a student’s assignments by what is left to do, soonest first', () => {
     const list = build(false, mine);
-    expect(labels(list, 'assignments')).toEqual([
+    expect(labels(list, 'homework')).toEqual([
       ['To hand in', 'Late', 'Later'],
       ['Handed in', 'Waiting'],
       ['Marked', 'Marked'],
@@ -48,11 +48,37 @@ describe('class contents list', () => {
 
   it('groups a teacher’s assignments by marking', () => {
     const list = build(true, [task('A', { status: 'in_progress' }), task('B', { status: 'done' })]);
-    expect(labels(list, 'assignments')).toEqual([
+    expect(labels(list, 'homework')).toEqual([
       ['To mark', 'A'],
       ['All marked', 'B'],
     ]);
     expect(list.some((s) => s.id === 'own-tasks')).toBe(false);
+  });
+
+  it.each([true, false])('keeps each type of work apart (teacher: %s)', (isTeacher) => {
+    const types = ['reading', 'quiz', 'test', 'project', 'homework'] as const;
+    const list = build(
+      isTeacher,
+      types.map((type) => task(`A ${type}`, { type, assignmentId: type })),
+    );
+    const group = isTeacher ? 'Waiting for work' : 'To hand in';
+    expect(list.slice(1, -1).map((s) => [s.title, labels(list, s.id)])).toEqual([
+      ['Assignments', [[group, 'A homework']]],
+      ['Tests', [[group, 'A test']]],
+      ['Projects', [[group, 'A project']]],
+      ['Quizzes', [[group, 'A quiz']]],
+      ['Readings', [[group, 'A reading']]],
+    ]);
+  });
+
+  it('shows an empty list only when nothing was assigned', () => {
+    const titles = (tasks: Task[]) => build(true, tasks).map((s) => s.empty ?? s.title);
+    expect(titles([])).toContain('No assignments yet');
+    expect(titles([task('Unit 3', { type: 'test' })])).toEqual([
+      'Class information',
+      'Tests',
+      'No notes yet',
+    ]);
   });
 
   it('lists notes by unit and flags private ones', () => {
@@ -62,6 +88,6 @@ describe('class contents list', () => {
       to: '/classes/c1/notes/Mine',
       isPrivate: true,
     });
-    expect(allSectionIds(list)).toEqual(['info', 'assignments', 'notes', 'notes/unit-Unit 2']);
+    expect(allSectionIds(list)).toEqual(['info', 'homework', 'notes', 'notes/unit-Unit 2']);
   });
 });

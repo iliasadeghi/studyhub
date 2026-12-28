@@ -9,13 +9,13 @@ import {
 } from 'lucide-react';
 import type { Importance, PriorityLevel, Quadrant, Task, TaskStatus, TaskType } from '@/types';
 
-export const TASK_TYPES: { id: TaskType; label: string; icon: LucideIcon }[] = [
-  { id: 'homework', label: 'Homework', icon: FileText },
-  { id: 'test', label: 'Test', icon: FlaskConical },
-  { id: 'project', label: 'Project', icon: Hammer },
-  { id: 'quiz', label: 'Quiz', icon: ClipboardCheck },
-  { id: 'reading', label: 'Reading', icon: BookOpen },
-  { id: 'personal', label: 'Personal', icon: User },
+export const TASK_TYPES: { id: TaskType; label: string; plural: string; icon: LucideIcon }[] = [
+  { id: 'homework', label: 'Assignment', plural: 'Assignments', icon: FileText },
+  { id: 'test', label: 'Test', plural: 'Tests', icon: FlaskConical },
+  { id: 'project', label: 'Project', plural: 'Projects', icon: Hammer },
+  { id: 'quiz', label: 'Quiz', plural: 'Quizzes', icon: ClipboardCheck },
+  { id: 'reading', label: 'Reading', plural: 'Readings', icon: BookOpen },
+  { id: 'personal', label: 'Personal', plural: 'Personal', icon: User },
 ];
 
 export const TYPE_META = Object.fromEntries(TASK_TYPES.map((t) => [t.id, t])) as Record<

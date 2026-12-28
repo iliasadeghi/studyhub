@@ -321,7 +321,7 @@ export function TaskFormModal() {
           ? undefined
           : isTeacher
             ? 'Every student in the class gets it. They hand in work, you give the marks.'
-            : 'Add homework, a test, or anything on your plate.'
+            : 'Add an assignment, a test, or anything on your plate.'
       }
       size="md"
       footer={
