@@ -4,9 +4,18 @@ import { useClassStore } from '@/stores/classStore';
 import { cn } from '@/utils/cn';
 import { Input, Select } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
-import type { PriorityLevel, TaskStatus, TaskType } from '@/types';
-import { activeFilterCount, DEFAULT_FILTERS, type SortKey, type TaskFilters } from './filters';
+import { MultiSelect } from '@/components/ui/MultiSelect';
+import type { PriorityLevel } from '@/types';
+import {
+  activeFilterCount,
+  DEFAULT_FILTERS,
+  PERSONAL,
+  type SortKey,
+  type TaskFilters,
+} from './filters';
 import { PRIORITY_META, STATUS_META, STATUS_ORDER, TASK_TYPES } from './taskMeta';
+
+const PRIORITIES = Object.keys(PRIORITY_META) as PriorityLevel[];
 
 interface Props {
   filters: TaskFilters;
@@ -20,8 +29,6 @@ export function TaskToolbar({ filters, onChange, hideStatus }: Props) {
   const count = activeFilterCount(filters);
   const set = <K extends keyof TaskFilters>(k: K, v: TaskFilters[K]) =>
     onChange({ ...filters, [k]: v });
-
-  const selectCls = 'h-9 text-[13px]';
 
   return (
     <div className="mb-5 space-y-3">
@@ -59,64 +66,46 @@ export function TaskToolbar({ filters, onChange, hideStatus }: Props) {
           !showFilters && 'hidden lg:flex',
         )}
       >
-        <Select
-          aria-label="Filter by class"
-          className={selectCls}
-          value={filters.classId}
-          onChange={(e) => set('classId', e.target.value)}
-        >
-          <option value="all">All classes</option>
-          {classes.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-          <option value="none">Personal</option>
-        </Select>
-        <Select
-          aria-label="Filter by type"
-          className={selectCls}
-          value={filters.type}
-          onChange={(e) => set('type', e.target.value as TaskType | 'all')}
-        >
-          <option value="all">All types</option>
-          {TASK_TYPES.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.label}
-            </option>
-          ))}
-        </Select>
+        <MultiSelect
+          label="Filter by class"
+          allLabel="All classes"
+          className="lg:w-48"
+          options={[
+            ...classes.map((c) => ({ value: c.id, label: c.name })),
+            { value: PERSONAL, label: 'Personal' },
+          ]}
+          value={filters.classIds}
+          onChange={(v) => set('classIds', v)}
+        />
+        <MultiSelect
+          label="Filter by type"
+          allLabel="All types"
+          className="lg:w-40"
+          options={TASK_TYPES.map((t) => ({ value: t.id, label: t.label }))}
+          value={filters.types}
+          onChange={(v) => set('types', v)}
+        />
         {!hideStatus && (
-          <Select
-            aria-label="Filter by status"
-            className={selectCls}
-            value={filters.status}
-            onChange={(e) => set('status', e.target.value as TaskStatus | 'all')}
-          >
-            <option value="all">Any status</option>
-            {STATUS_ORDER.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_META[s].label}
-              </option>
-            ))}
-          </Select>
+          <MultiSelect
+            label="Filter by status"
+            allLabel="Any status"
+            className="lg:w-40"
+            options={STATUS_ORDER.map((s) => ({ value: s, label: STATUS_META[s].label }))}
+            value={filters.statuses}
+            onChange={(v) => set('statuses', v)}
+          />
         )}
-        <Select
-          aria-label="Filter by priority"
-          className={selectCls}
-          value={filters.priority}
-          onChange={(e) => set('priority', e.target.value as PriorityLevel | 'all')}
-        >
-          <option value="all">Any priority</option>
-          {(Object.keys(PRIORITY_META) as PriorityLevel[]).map((p) => (
-            <option key={p} value={p}>
-              {PRIORITY_META[p].label}
-            </option>
-          ))}
-        </Select>
+        <MultiSelect
+          label="Filter by priority"
+          allLabel="Any priority"
+          className="lg:w-40"
+          options={PRIORITIES.map((p) => ({ value: p, label: PRIORITY_META[p].label }))}
+          value={filters.priorities}
+          onChange={(v) => set('priorities', v)}
+        />
         <Select
           aria-label="Sort tasks"
-          className={selectCls}
+          className="text-[13px]"
           value={filters.sort}
           onChange={(e) => set('sort', e.target.value as SortKey)}
         >

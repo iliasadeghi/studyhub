@@ -9,7 +9,10 @@ import { STATUS_META, STATUS_ORDER } from './taskMeta';
 import { useTaskActions } from './useTaskActions';
 
 interface Props {
+  /** One page of tasks */
   tasks: Task[];
+  /** Tasks per column across all pages */
+  totals: Record<string, number>;
   classMap: Record<string, ClassItem>;
   now: Date;
 }
@@ -20,7 +23,7 @@ const DOT: Record<TaskStatus, string> = {
   done: 'bg-success',
 };
 
-export function BoardView({ tasks, classMap, now }: Props) {
+export function BoardView({ tasks, totals, classMap, now }: Props) {
   const sensors = useDndSensors();
   const { setStatus } = useTaskActions();
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -61,7 +64,7 @@ export function BoardView({ tasks, classMap, now }: Props) {
                 <span aria-hidden className={cn('h-2 w-2 rounded-full', DOT[status])} />
                 <h2 className="text-sm font-bold">{STATUS_META[status].label}</h2>
                 <span className="ml-auto rounded-full bg-surface px-2 text-xs font-semibold text-muted">
-                  {col.length}
+                  {Math.max(totals[status] ?? 0, col.length)}
                 </span>
               </header>
               <ul className="flex min-h-32 flex-1 flex-col gap-2">

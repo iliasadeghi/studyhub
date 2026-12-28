@@ -8,6 +8,8 @@ import { TaskCard } from './TaskCard';
 
 interface Props {
   tasks: Task[];
+  /** Tasks per group across all pages, when `tasks` is only one page */
+  totals?: Record<string, number>;
   classMap: Record<string, ClassItem>;
   now: Date;
   weekStartsOn: 0 | 1;
@@ -17,6 +19,7 @@ function Group({
   id,
   label,
   tasks,
+  total = 0,
   classMap,
   now,
   defaultOpen = true,
@@ -25,6 +28,7 @@ function Group({
   id: string;
   label: string;
   tasks: Task[];
+  total?: number;
   classMap: Record<string, ClassItem>;
   now: Date;
   defaultOpen?: boolean;
@@ -55,7 +59,7 @@ function Group({
               danger ? 'bg-danger-soft text-danger-text' : 'bg-surface-2 text-muted',
             )}
           >
-            {tasks.length}
+            {Math.max(total, tasks.length)}
           </span>
         </button>
       </h2>
@@ -92,7 +96,7 @@ function Group({
   );
 }
 
-export function ListView({ tasks, classMap, now, weekStartsOn }: Props) {
+export function ListView({ tasks, totals = {}, classMap, now, weekStartsOn }: Props) {
   const open = tasks.filter((t) => t.status !== 'done');
   const done = tasks.filter((t) => t.status === 'done');
   const groups = groupTasksByDue(open, now, weekStartsOn);
@@ -105,6 +109,7 @@ export function ListView({ tasks, classMap, now, weekStartsOn }: Props) {
           id={g}
           label={DUE_GROUP_LABELS[g]}
           tasks={groups[g]}
+          total={totals[g]}
           classMap={classMap}
           now={now}
           danger={g === 'overdue'}
@@ -112,9 +117,11 @@ export function ListView({ tasks, classMap, now, weekStartsOn }: Props) {
       ))}
       {done.length > 0 && (
         <Group
+          key={open.length === 0 ? 'only-done' : 'done'}
           id="done"
           label="Completed"
           tasks={done}
+          total={totals.done}
           classMap={classMap}
           now={now}
           defaultOpen={open.length === 0}

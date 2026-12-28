@@ -8,8 +8,12 @@ export type TaskInput = Partial<Omit<Task, 'id' | 'createdAt'>> & { title: strin
 
 interface TaskState {
   tasks: Task[];
+  /** Changes still being saved; the task page waits for them before it reads from the server. */
+  pendingWrites: number;
   hydrate: (tasks: Task[]) => void;
   reset: () => void;
+  /** Add or refresh tasks read from the server. */
+  merge: (fresh: Task[]) => void;
   addTask: (input: TaskInput) => Task;
   saveTask: (task: Task) => void;
   updateTask: (id: string, patch: Partial<Task>) => void;
@@ -53,11 +57,17 @@ function withStatus(task: Task, status: TaskStatus): Task {
 }
 
 export const useTaskStore = create<TaskState>()((set, get) => {
+  const save = async (...args: Parameters<typeof remote>) => {
+    set((s) => ({ pendingWrites: s.pendingWrites + 1 }));
+    await remote(...args);
+    set((s) => ({ pendingWrites: s.pendingWrites - 1 }));
+  };
+
   /** Apply a change locally, then persist; roll back to the previous list on failure. */
   const patchRemote = (id: string, next: Task, action = 'save the task') => {
     const prev = get().tasks.find((t) => t.id === id);
     set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? next : t)) }));
-    void remote(
+    void save(
       supabase
         .from('tasks')
         .update(taskToRow({ ...next, id: undefined, createdAt: undefined }))
@@ -70,7 +80,7 @@ export const useTaskStore = create<TaskState>()((set, get) => {
   const upsert = (task: Task, action: string) => {
     const prev = get().tasks.find((t) => t.id === task.id);
     set((s) => ({ tasks: restore(revert(s.tasks, task.id, task), task) }));
-    void remote(
+    void save(
       supabase.from('tasks').upsert(taskToRow(task)),
       () => set((s) => ({ tasks: revert(s.tasks, task.id, prev) })),
       action,
@@ -79,8 +89,14 @@ export const useTaskStore = create<TaskState>()((set, get) => {
 
   return {
     tasks: [],
+    pendingWrites: 0,
     hydrate: (tasks) => set({ tasks }),
     reset: () => set({ tasks: [] }),
+    merge: (fresh) =>
+      set((s) => {
+        const byId = new Map([...s.tasks, ...fresh].map((t) => [t.id, t]));
+        return { tasks: [...byId.values()] };
+      }),
     addTask: (input) => {
       const task = makeTask(input);
       upsert(task, 'add the task');
@@ -96,7 +112,7 @@ export const useTaskStore = create<TaskState>()((set, get) => {
     deleteTask: (id) => {
       const task = get().tasks.find((t) => t.id === id);
       set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) }));
-      void remote(
+      void save(
         supabase.from('tasks').delete().eq('id', id),
         () => set((s) => ({ tasks: restore(s.tasks, task) })),
         'delete the task',
