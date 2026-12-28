@@ -60,7 +60,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
               label: 'New task',
               icon: <Plus className={ic} />,
               run: () => ui.openTaskForm(),
-              keywords: 'add create homework',
+              keywords: 'add create homework assignment',
             },
           ]),
       {

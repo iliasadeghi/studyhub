@@ -155,7 +155,7 @@ function ClassTasks() {
         <EmptyState
           icon={<CheckSquare className="h-8 w-8" />}
           title="No tasks for this class"
-          description="Add homework, tests, or projects for this class."
+          description="Add assignments, tests, or projects for this class."
         />
       ) : (
         <ListView

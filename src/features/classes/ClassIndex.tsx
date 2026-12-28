@@ -125,7 +125,7 @@ function Section({
   );
 }
 
-/** Everything in the class as a folding list: information, assignments and notes. */
+/** Everything in the class as a folding list: information, work by type, and notes. */
 export function ClassIndex({
   classId,
   className,

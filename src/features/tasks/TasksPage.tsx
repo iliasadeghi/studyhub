@@ -126,7 +126,7 @@ export default function TasksPage() {
             title="Your task list is empty"
             description={
               isTeacher
-                ? 'Assign homework, a test, or a project to a class. Students hand in their work and you give the marks.'
+                ? 'Give a class an assignment, a test, or a project. Students hand in their work and you give the marks.'
                 : 'Add your first assignment, test, or project and StudyHub will help you figure out what to do first.'
             }
             action={
