@@ -98,6 +98,15 @@ describe('computePriority', () => {
     expect(r.level).toBe('low');
   });
 
+  it.each([
+    [20, 'Due within 24 hours'],
+    [35, 'Due tomorrow'], // 11 PM the next day
+    [37, 'Due in 2 days'], // 1 AM the day after
+    [24 * 14, 'Due in 14 days'],
+  ])('counts calendar days: %i hours left is "%s"', (h, reason) => {
+    expect(computePriority(task({ dueAt: hours(h) }), NOW).reasons[0]).toBe(reason);
+  });
+
   it('never exceeds 100', () => {
     const r = computePriority(
       task({ type: 'test', importance: 'high', dueAt: hours(-50), estimatedMinutes: 600 }),
