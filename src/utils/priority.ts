@@ -1,4 +1,5 @@
 import type { Importance, PriorityLevel, Quadrant, Task, TaskType } from '@/types';
+import { relativeDays } from './dates';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -68,7 +69,7 @@ export function computePriority(task: PriorityInput, now: Date = new Date()): Pr
   const reasons: string[] = [];
   if (hoursLeft < 0) reasons.push('Overdue');
   else if (hoursLeft <= 24) reasons.push('Due within 24 hours');
-  else if (hoursLeft <= 14 * 24) reasons.push(`Due in ${Math.ceil(hoursLeft / 24)} days`);
+  else if (hoursLeft <= 14 * 24) reasons.push(`Due ${relativeDays(task.dueAt, now)}`);
   else reasons.push('Due date is far away');
   reasons.push(`${capitalize(task.importance)} importance`);
   if (type >= 14)
